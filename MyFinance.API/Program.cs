@@ -52,7 +52,9 @@ builder.Services.AddAuthentication(options =>
     // Requisições com X-Api-Key usam token pessoal somente leitura;
     // todas as demais continuam usando o JWT normal do usuário.
     options.DefaultScheme = "SmartAuth";
+    options.DefaultAuthenticateScheme = "SmartAuth";
     options.DefaultChallengeScheme = "SmartAuth";
+    options.DefaultForbidScheme = "SmartAuth";
 })
 .AddPolicyScheme("SmartAuth", "JWT or personal access token", options =>
 {
