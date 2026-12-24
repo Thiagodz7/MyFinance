@@ -219,22 +219,31 @@ if (app.Environment.IsDevelopment())
 using (var scope = app.Services.CreateScope())
 {
     var services = scope.ServiceProvider;
+    var logger = services.GetRequiredService<ILogger<Program>>();
+
+    // Contextos separados: uma falha em um não pode impedir a migration do outro.
     try
     {
-        // 1. Migra as tabelas de Finanças (Contas, Lançamentos, etc)
         var context = services.GetRequiredService<AppDbContext>();
+        logger.LogInformation("Migrations pendentes (finanças): {Migrations}",
+            string.Join(", ", context.Database.GetPendingMigrations()));
         context.Database.Migrate();
-
-        // 2. Migra as tabelas de Segurança (Usuários, Logins, Roles)
-        var securityContext = services.GetRequiredService<SecurityDbContext>();
-        securityContext.Database.Migrate();
-
-        Console.WriteLine("--> Migrations aplicadas com sucesso!");
     }
     catch (Exception ex)
     {
-        var logger = services.GetRequiredService<ILogger<Program>>();
-        logger.LogError(ex, "Ocorreu um erro ao aplicar as migrations no banco de dados.");
+        logger.LogError(ex, "Erro ao aplicar migrations de finanças.");
+    }
+
+    try
+    {
+        var securityContext = services.GetRequiredService<SecurityDbContext>();
+        logger.LogInformation("Migrations pendentes (segurança): {Migrations}",
+            string.Join(", ", securityContext.Database.GetPendingMigrations()));
+        securityContext.Database.Migrate();
+    }
+    catch (Exception ex)
+    {
+        logger.LogError(ex, "Erro ao aplicar migrations de segurança.");
     }
 }
 
