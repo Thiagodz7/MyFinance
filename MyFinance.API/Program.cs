@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
+using MyFinance.API.Security;
 using MyFinance.API.Services;
 using MyFinance.Application.Commands;
 using MyFinance.Domain.Interfaces;
@@ -18,14 +19,14 @@ using System.Text;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Adicione estas linhas LOGO NO INÕCIO, apÛs o 'CreateBuilder'
+// Adicione estas linhas LOGO NO IN√çCIO, ap√≥s o 'CreateBuilder'
 // -----------------------------------------------------------
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
 
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseSqlServer(connectionString, sqlOptions =>
     {
-        // Habilita tentativas autom·ticas em caso de erro transiente (como banco iniciando)
+        // Habilita tentativas autom√°ticas em caso de erro transiente (como banco iniciando)
         sqlOptions.EnableRetryOnFailure(
             maxRetryCount: 5,
             maxRetryDelay: TimeSpan.FromSeconds(10),
@@ -48,10 +49,21 @@ var chave = Encoding.ASCII.GetBytes(jwtSettings["Segredo"]!);
 
 builder.Services.AddAuthentication(options =>
 {
-    // Aqui dizemos: "O padr„o È JWT, n„o use Cookie!"
-    options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
-    options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
-}).AddJwtBearer(options =>
+    // Requisi√ß√µes com X-Api-Key usam token pessoal somente leitura;
+    // todas as demais continuam usando o JWT normal do usu√°rio.
+    options.DefaultScheme = "SmartAuth";
+    options.DefaultChallengeScheme = "SmartAuth";
+})
+.AddPolicyScheme("SmartAuth", "JWT or personal access token", options =>
+{
+    options.ForwardDefaultSelector = context =>
+        context.Request.Headers.ContainsKey(PersonalAccessTokenDefaults.HeaderName)
+            ? PersonalAccessTokenDefaults.AuthenticationScheme
+            : JwtBearerDefaults.AuthenticationScheme;
+})
+.AddScheme<Microsoft.AspNetCore.Authentication.AuthenticationSchemeOptions, PersonalAccessTokenAuthenticationHandler>(
+    PersonalAccessTokenDefaults.AuthenticationScheme, null)
+.AddJwtBearer(options =>
 {
     options.RequireHttpsMetadata = false; // Em dev pode ser false
     options.SaveToken = true;
@@ -78,14 +90,14 @@ builder.Services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(typeof(Criar
 
 builder.Services.AddMassTransit(x =>
 {
-    // Tenta ler a vari·vel de ambiente RABBITMQ_HOST. Se n„o tiver, usa localhost.
+    // Tenta ler a vari√°vel de ambiente RABBITMQ_HOST. Se n√£o tiver, usa localhost.
     var rabbitHost = builder.Configuration["RabbitMQ:Host"] ?? "localhost";
     // Configura para usar RabbitMQ
     x.UsingRabbitMq((context, cfg) =>
     {
-        // A conex„o padr„o do Docker: localhost na porta 5672
-        // Se vocÍ mudou a senha no docker-compose, ajuste aqui!
-        // LÍ do appsettings (local) ou das vari·veis de ambiente do Docker (produÁ„o)
+        // A conex√£o padr√£o do Docker: localhost na porta 5672
+        // Se voc√™ mudou a senha no docker-compose, ajuste aqui!
+        // L√™ do appsettings (local) ou das vari√°veis de ambiente do Docker (produ√ß√£o)
         var rabbitHost = builder.Configuration["RabbitMQ:Host"] ?? "localhost";
         var rabbitUser = builder.Configuration["RabbitMQ:Username"] ?? "guest";
         var rabbitPass = builder.Configuration["RabbitMQ:Password"] ?? "guest";
@@ -96,12 +108,12 @@ builder.Services.AddMassTransit(x =>
             h.Password(rabbitPass);
         });
 
-        // Melhora a serializaÁ„o do JSON
+        // Melhora a serializa√ß√£o do JSON
         cfg.ConfigureEndpoints(context);
     });
 });
 
-// [CORRE«√O AQUI] Adiciona o suporte a Controllers
+// [CORRE√á√ÉO AQUI] Adiciona o suporte a Controllers
 builder.Services.AddControllers();
 
 
@@ -110,13 +122,13 @@ builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();
 
 // Add services to the container.
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
-//builder.Services.AddOpenApi(); vers„o antiga
+//builder.Services.AddOpenApi(); vers√£o antiga
 
 builder.Services.AddOpenApi(options =>
 {
     options.AddDocumentTransformer((document, context, cancellationToken) =>
     {
-        // 1. Define o esquema de seguranÁa (O "Cadeado")
+        // 1. Define o esquema de seguran√ßa (O "Cadeado")
         var securityScheme = new OpenApiSecurityScheme
         {
             Name = "Authorization",
@@ -130,7 +142,7 @@ builder.Services.AddOpenApi(options =>
         document.Components ??= new OpenApiComponents();
         document.Components.SecuritySchemes.Add("Bearer", securityScheme);
 
-        // 2. Aplica a seguranÁa globalmente (A "Chave")
+        // 2. Aplica a seguran√ßa globalmente (A "Chave")
         document.SecurityRequirements.Add(new OpenApiSecurityRequirement
         {
             {
@@ -156,14 +168,14 @@ builder.Services.AddCors(options =>
     {
         if (builder.Environment.IsDevelopment())
         {
-            // Em Dev, deixa a porta escancarada para vocÍ testar no localhost em paz
+            // Em Dev, deixa a porta escancarada para voc√™ testar no localhost em paz
             policy.AllowAnyOrigin()
                   .AllowAnyHeader()
                   .AllowAnyMethod();
         }
         else
         {
-            // Em Prod, a seguranÁa m·xima que configuramos hoje
+            // Em Prod, a seguran√ßa m√°xima que configuramos hoje
             policy.WithOrigins("https://myfinancesxls.tech", "https://www.myfinancesxls.tech")
                   .AllowAnyHeader()
                   .AllowAnyMethod();
@@ -203,17 +215,17 @@ if (app.Environment.IsDevelopment())
     app.MapScalarApiReference();
 }
 
-//Cria o banco e as tabelas se n„o existirem
+//Cria o banco e as tabelas se n√£o existirem
 using (var scope = app.Services.CreateScope())
 {
     var services = scope.ServiceProvider;
     try
     {
-        // 1. Migra as tabelas de FinanÁas (Contas, LanÁamentos, etc)
+        // 1. Migra as tabelas de Finan√ßas (Contas, Lan√ßamentos, etc)
         var context = services.GetRequiredService<AppDbContext>();
         context.Database.Migrate();
 
-        // 2. Migra as tabelas de SeguranÁa (Usu·rios, Logins, Roles)
+        // 2. Migra as tabelas de Seguran√ßa (Usu√°rios, Logins, Roles)
         var securityContext = services.GetRequiredService<SecurityDbContext>();
         securityContext.Database.Migrate();
 
@@ -228,7 +240,7 @@ using (var scope = app.Services.CreateScope())
 
 app.UseHttpsRedirection();
 
-// 2. Ative o Middleware de CORS (Logo no comeÁo do pipeline)
+// 2. Ative o Middleware de CORS (Logo no come√ßo do pipeline)
 app.UseCors("AllowAll");
 
 app.UseForwardedHeaders(new ForwardedHeadersOptions
