@@ -61,6 +61,7 @@ namespace MyFinance.API.Security
             }
 
             var hash = PersonalAccessTokenHasher.Hash(token);
+            Logger.LogInformation("PAT recebido para {Method} {Path}; hash começa com {HashPrefix}.", Request.Method, path, hash[..8]);
             var now = DateTime.UtcNow;
             var accessToken = await _securityDbContext.PersonalAccessTokens
                 .FirstOrDefaultAsync(x =>
@@ -86,6 +87,7 @@ namespace MyFinance.API.Security
             var identity = new ClaimsIdentity(claims, Scheme.Name);
             var principal = new ClaimsPrincipal(identity);
             var ticket = new AuthenticationTicket(principal, Scheme.Name);
+            Logger.LogInformation("PAT aceito para o usuário dono do token.");
             return AuthenticateResult.Success(ticket);
         }
     }
