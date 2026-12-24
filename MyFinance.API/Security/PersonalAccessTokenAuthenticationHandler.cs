@@ -37,6 +37,7 @@ namespace MyFinance.API.Security
 
             if (!HttpMethods.IsGet(Request.Method) && !HttpMethods.IsHead(Request.Method))
             {
+                Logger.LogWarning("PAT recusado: método {Method} não é leitura.", Request.Method);
                 return AuthenticateResult.Fail("Personal access tokens are read-only.");
             }
 
@@ -48,12 +49,14 @@ namespace MyFinance.API.Security
                                path.StartsWith(prefix + "/", StringComparison.OrdinalIgnoreCase));
             if (!allowed)
             {
+                Logger.LogWarning("PAT recusado: rota {Path} fora da allowlist.", path);
                 return AuthenticateResult.Fail("Personal access token scope does not allow this endpoint.");
             }
 
             var token = values.ToString().Trim();
             if (!token.StartsWith(PersonalAccessTokenDefaults.TokenPrefix, StringComparison.Ordinal))
             {
+                Logger.LogWarning("PAT recusado: prefixo inválido.");
                 return AuthenticateResult.Fail("Invalid personal access token.");
             }
 
@@ -67,6 +70,7 @@ namespace MyFinance.API.Security
 
             if (accessToken is null)
             {
+                Logger.LogWarning("PAT recusado: token não encontrado, expirado ou revogado.");
                 return AuthenticateResult.Fail("Invalid, expired or revoked personal access token.");
             }
 
