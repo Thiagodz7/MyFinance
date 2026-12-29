@@ -18,6 +18,9 @@ namespace MyFinance.Infrastructure.Data.Configurations
             builder.Property(c => c.Ativo)
                    .IsRequired()
                    .HasDefaultValue(true);
+            builder.Property(c => c.EhSistema)
+                   .IsRequired()
+                   .HasDefaultValue(false);
         }
     }
 }

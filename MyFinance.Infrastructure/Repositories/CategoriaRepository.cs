@@ -19,6 +19,14 @@ namespace MyFinance.Infrastructure.Repositories
             return await _context.Categorias.FirstOrDefaultAsync(c => c.Id == id);
         }
 
+        public async Task<Categoria?> GetCategoriaSistemaAsync(TipoCategoria tipo)
+        {
+            // O filtro global por UserId do AppDbContext garante que a categoria
+            // de sistema retornada é sempre a do usuário atual.
+            return await _context.Categorias
+                .FirstOrDefaultAsync(c => c.EhSistema && c.Tipo == tipo);
+        }
+
         public async Task<IEnumerable<Categoria>> GetAllAsync()
         {
             // Ordenar por nome facilita a vida do usuário

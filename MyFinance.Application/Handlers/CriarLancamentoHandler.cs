@@ -32,9 +32,10 @@ namespace MyFinance.Application.Handlers
 
         public async Task<Guid> Handle(CriarLancamentoCommand request, CancellationToken cancellationToken)
         {
-            var categoria = await _categoriaRepository.GetByIdAsync(request.CategoriaId);
-            if (categoria == null)
-                throw new Exception("Categoria não encontrada.");
+            // Categoria é opcional: vazia cai na categoria de sistema "Outros"
+            // do tipo do lançamento; informada é validada (dono e tipo).
+            var categoria = await CategoriaDoLancamentoResolver.ResolverAsync(
+                _categoriaRepository, request.CategoriaId, request.Valor);
 
             var conta = await _contaRepository.GetByIdAsync(request.ContaId);
             if (conta == null)
@@ -51,7 +52,7 @@ namespace MyFinance.Application.Handlers
             {
                 DateTime dataParcela = CalcularDataVencimento(request.DataVencimento, request.Frequencia, i);
 
-                var lancamento = new Lancamento(request.Descricao, request.Valor, dataParcela, request.ContaId, request.CategoriaId, request.Pago);
+                var lancamento = new Lancamento(request.Descricao, request.Valor, dataParcela, request.ContaId, categoria.Id, request.Pago);
 
                 if (request.EhRecorrente)
                 {
@@ -74,7 +75,7 @@ namespace MyFinance.Application.Handlers
                 Valor = primeiroLancamento.Valor,
                 DataOcorrencia = primeiroLancamento.DataVencimento,
                 ContaId = request.ContaId,
-                CategoriaId = request.CategoriaId
+                CategoriaId = categoria.Id
             }, cancellationToken);
 
             return primeiroLancamento.Id;

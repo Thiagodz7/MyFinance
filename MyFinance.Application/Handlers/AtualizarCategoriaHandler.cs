@@ -24,6 +24,11 @@ namespace MyFinance.Application.Handlers
                 throw new Exception("Categoria não encontrada.");
             }
 
+            if (categoria.EhSistema)
+            {
+                throw new Exception("A categoria de sistema não pode ser editada.");
+            }
+
             // Atualiza os dados da entidade
             categoria.Atualizar(request.Nome, request.Tipo);
 
