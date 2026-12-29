@@ -525,22 +525,17 @@ a,
         font-size: .8125rem;
     }
 
-    /* Resumo do extrato vira grade 2 colunas em vez de flex espremido */
-    .extrato-resumo {
-        display: grid !important;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 14px 16px !important;
-    }
+}
 
-    .extrato-resumo > div {
-        min-width: 0 !important;
+/* Resumo do extrato (Lançamentos): a grade responsiva é do MudGrid no próprio
+   componente (conta xs=12, saldos xs=6/md=2). Aqui fica só o acabamento abaixo
+   do breakpoint md do MudBlazor (960px): valores alinhados à esquerda e sem os
+   separadores verticais que só fazem sentido na linha única do desktop. */
+@media (max-width: 959.98px) {
+    .extrato-resumo .extrato-valor {
+        text-align: start;
         border-right: none !important;
         padding-right: 0 !important;
-        text-align: start !important;
-    }
-
-    .extrato-resumo > div:first-child {
-        grid-column: 1 / -1;
     }
 }
 
