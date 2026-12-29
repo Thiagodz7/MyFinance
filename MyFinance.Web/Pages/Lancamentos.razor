@@ -89,41 +89,52 @@ else
 {
     <MudGrid Class="mb-6">
         <MudItem xs="12" md="7">
-            <MudPaper Class="extrato-resumo pa-4 d-flex flex-wrap justify-space-between align-center gap-4" Elevation="0" Style="border: 1px solid #E2E8F0; border-radius: 12px; background-color: #F8FAFC;">
+            <MudPaper Class="extrato-resumo pa-4" Elevation="0" Style="border: 1px solid #E2E8F0; border-radius: 12px; background-color: #F8FAFC;">
+                @* Grade do próprio MudBlazor: no celular a conta ocupa a linha toda e os
+                   quatro saldos formam 2x2; do md em diante volta a linha única. *@
+                <MudGrid Spacing="3" Class="align-center">
+                    <MudItem xs="12" md="4">
+                        <MudText Typo="Typo.caption" Style="color: #94A3B8; font-weight: 700; text-transform: uppercase;">Conta Selecionada</MudText>
+                        <MudText Typo="Typo.h6" Style="color: #1E293B; font-weight: 800; line-height: 1.2;">@extrato.NomeConta</MudText>
+                        <MudText Typo="Typo.caption" Style="color: #64748B;">@extrato.Banco</MudText>
+                    </MudItem>
 
-                <div style="flex: 1; min-width: 150px;">
-                    <MudText Typo="Typo.caption" Style="color: #94A3B8; font-weight: 700; text-transform: uppercase;">Conta Selecionada</MudText>
-                    <MudText Typo="Typo.h6" Style="color: #1E293B; font-weight: 800; line-height: 1.2;">@extrato.NomeConta</MudText>
-                    <MudText Typo="Typo.caption" Style="color: #64748B;">@extrato.Banco</MudText>
-                </div>
+                    <MudItem xs="6" md="2">
+                        <div class="text-end extrato-valor" style="border-right: 1px solid #E2E8F0; padding-right: 16px;">
+                            <MudText Typo="Typo.caption" Style="color: #64748B; font-weight: 700; text-transform: uppercase;">Saldo Anterior</MudText>
+                            <MudText Typo="Typo.subtitle1" Color="@(extrato.SaldoAnterior >= 0 ? Color.Success : Color.Error)" Style="font-weight: 700;">
+                                @extrato.SaldoAnterior.ToString("C2")
+                            </MudText>
+                        </div>
+                    </MudItem>
 
-                <div class="text-end" style="flex: 1; min-width: 120px; border-right: 1px solid #E2E8F0; padding-right: 16px;">
-                    <MudText Typo="Typo.caption" Style="color: #64748B; font-weight: 700; text-transform: uppercase;">Saldo Anterior</MudText>
-                    <MudText Typo="Typo.subtitle1" Color="@(extrato.SaldoAnterior >= 0 ? Color.Success : Color.Error)" Style="font-weight: 700;">
-                        @extrato.SaldoAnterior.ToString("C2")
-                    </MudText>
-                </div>
+                    <MudItem xs="6" md="2">
+                        <div class="text-end extrato-valor" style="border-right: 1px solid #E2E8F0; padding-right: 16px;">
+                            <MudText Typo="Typo.caption" Style="color: #64748B; font-weight: 700; text-transform: uppercase;">Resultado do Mês</MudText>
+                            <MudText Typo="Typo.subtitle1" Color="@(extrato.LucroDoMes >= 0 ? Color.Success : Color.Error)" Style="font-weight: 700;">
+                                @(extrato.LucroDoMes > 0 ? "+" : "")@extrato.LucroDoMes.ToString("C2")
+                            </MudText>
+                        </div>
+                    </MudItem>
 
-                <div class="text-end" style="flex: 1; min-width: 120px; border-right: 1px solid #E2E8F0; padding-right: 16px;">
-                    <MudText Typo="Typo.caption" Style="color: #64748B; font-weight: 700; text-transform: uppercase;">Resultado do Mês</MudText>
-                    <MudText Typo="Typo.subtitle1" Color="@(extrato.LucroDoMes >= 0 ? Color.Success : Color.Error)" Style="font-weight: 700;">
-                        @(extrato.LucroDoMes > 0 ? "+" : "")@extrato.LucroDoMes.ToString("C2")
-                    </MudText>
-                </div>
+                    <MudItem xs="6" md="2">
+                        <div class="text-end extrato-valor" style="border-right: 1px solid #E2E8F0; padding-right: 16px;">
+                            <MudText Typo="Typo.caption" Style="color: #0F172A; font-weight: 800; text-transform: uppercase;" title="Soma apenas dos lançamentos já pagos/recebidos">Saldo Atual (Real)</MudText>
+                            <MudText Typo="Typo.h5" Color="@(extrato.SaldoReal >= 0 ? Color.Success : Color.Error)" Style="font-weight: 900;">
+                                @extrato.SaldoReal.ToString("C2")
+                            </MudText>
+                        </div>
+                    </MudItem>
 
-                <div class="text-end" style="flex: 1; min-width: 120px; border-right: 1px solid #E2E8F0; padding-right: 16px;">
-                    <MudText Typo="Typo.caption" Style="color: #0F172A; font-weight: 800; text-transform: uppercase;" title="Soma apenas dos lançamentos já pagos/recebidos">Saldo Atual (Real)</MudText>
-                    <MudText Typo="Typo.h5" Color="@(extrato.SaldoReal >= 0 ? Color.Success : Color.Error)" Style="font-weight: 900;">
-                        @extrato.SaldoReal.ToString("C2")
-                    </MudText>
-                </div>
-
-                <div class="text-end" style="flex: 1; min-width: 120px;">
-                    <MudText Typo="Typo.caption" Style="color: #64748B; font-weight: 800; text-transform: uppercase;" title="Saldo no fim do mês contando os pendentes">Saldo Final (Previsto)</MudText>
-                    <MudText Typo="Typo.h6" Color="@(extrato.SaldoAtual >= 0 ? Color.Success : Color.Error)" Style="font-weight: 700; opacity: 0.7;">
-                        @extrato.SaldoAtual.ToString("C2")
-                    </MudText>
-                </div>
+                    <MudItem xs="6" md="2">
+                        <div class="text-end extrato-valor">
+                            <MudText Typo="Typo.caption" Style="color: #64748B; font-weight: 800; text-transform: uppercase;" title="Saldo no fim do mês contando os pendentes">Saldo Final (Previsto)</MudText>
+                            <MudText Typo="Typo.h6" Color="@(extrato.SaldoAtual >= 0 ? Color.Success : Color.Error)" Style="font-weight: 700; opacity: 0.7;">
+                                @extrato.SaldoAtual.ToString("C2")
+                            </MudText>
+                        </div>
+                    </MudItem>
+                </MudGrid>
             </MudPaper>
 
             @* Realizado x pendente do mês, calculado dos itens do próprio extrato *@
@@ -263,8 +274,20 @@ else
 
             @if (_diaSelecionado.HasValue)
             {
-                <MudChip T="string" Color="Color.Primary" Variant="Variant.Filled" Size="Size.Small" OnClose="LimparDiaSelecionado">
+                @* Sem OnClose do MudChip: no MudBlazor 7.0.0, remover o chip da
+                   árvore durante o próprio fechamento derruba a tela (barra
+                   vermelha de erro). O chip aqui é só visual e o X é um botão
+                   comum, que chama o mesmo LimparDiaSelecionado dos outros
+                   caminhos (calendário e Limpar filtros), que funcionam. *@
+                <MudChip T="string" Color="Color.Primary" Variant="Variant.Filled" Size="Size.Small">
                     Dia @_diaSelecionado.Value.ToString("00")/@MesSelecionado.Month.ToString("00")
+                    <MudIconButton Icon="@Icons.Material.Filled.Close"
+                                   Size="Size.Small"
+                                   Color="Color.Inherit"
+                                   Class="ml-1"
+                                   Style="padding: 1px;"
+                                   OnClick="LimparDiaSelecionado"
+                                   aria-label="Limpar dia selecionado" />
                 </MudChip>
             }
 
@@ -621,7 +644,7 @@ else
         ValidarFiltroCategoria();
     }
 
-    private void LimparDiaSelecionado(MudChip<string> chip)
+    private void LimparDiaSelecionado()
     {
         _diaSelecionado = null;
         ValidarFiltroCategoria();
