@@ -1,4 +1,5 @@
 ﻿@page "/lancamentos"
+@using System.Globalization
 @using MyFinance.Web.DTOs
 @using MyFinance.Web.Services
 @using MyFinance.Web.Shared
@@ -65,19 +66,6 @@
 <MudText Typo="Typo.h4" Class="mb-4">Extrato</MudText>
 
 <div class="d-flex align-center gap-4 mb-4" style="max-width: 340px; width: 100%;">
-    @*   <ResponsiveDatePicker Label="Mês de Referência"
-                              @bind-Date="_dataFiltro"
-                              IsMonthPicker="true"
-                              OpenTo="OpenTo.Month"
-                              FixDay="1"
-                              DateFormat="MM/yyyy" />
-
-        <MudButton Variant="Variant.Filled"
-                   Color="Color.Primary"
-                   OnClick="BuscarPorPeriodo"
-                   DropShadow="false">
-            Buscar
-        </MudButton> *@
     <SeletorMes @bind-DataSelecionada="_dataFiltro" OnMudancaPeriodo="BuscarPorPeriodo" />
 </div>
 
@@ -99,43 +87,84 @@ else if (extrato == null || (extrato.Lancamentos != null && !extrato.Lancamentos
 }
 else
 {
-   
+    <MudGrid Class="mb-6">
+        <MudItem xs="12" md="7">
+            <MudPaper Class="extrato-resumo pa-4 d-flex flex-wrap justify-space-between align-center gap-4" Elevation="0" Style="border: 1px solid #E2E8F0; border-radius: 12px; background-color: #F8FAFC;">
 
-    <MudPaper Class="extrato-resumo pa-4 mb-6 d-flex flex-wrap justify-space-between align-center gap-4" Elevation="0" Style="border: 1px solid #E2E8F0; border-radius: 12px; background-color: #F8FAFC;">
+                <div style="flex: 1; min-width: 150px;">
+                    <MudText Typo="Typo.caption" Style="color: #94A3B8; font-weight: 700; text-transform: uppercase;">Conta Selecionada</MudText>
+                    <MudText Typo="Typo.h6" Style="color: #1E293B; font-weight: 800; line-height: 1.2;">@extrato.NomeConta</MudText>
+                    <MudText Typo="Typo.caption" Style="color: #64748B;">@extrato.Banco</MudText>
+                </div>
 
-        <div style="flex: 1; min-width: 150px;">
-            <MudText Typo="Typo.caption" Style="color: #94A3B8; font-weight: 700; text-transform: uppercase;">Conta Selecionada</MudText>
-            <MudText Typo="Typo.h6" Style="color: #1E293B; font-weight: 800; line-height: 1.2;">@extrato.NomeConta</MudText>
-        </div>
+                <div class="text-end" style="flex: 1; min-width: 120px; border-right: 1px solid #E2E8F0; padding-right: 16px;">
+                    <MudText Typo="Typo.caption" Style="color: #64748B; font-weight: 700; text-transform: uppercase;">Saldo Anterior</MudText>
+                    <MudText Typo="Typo.subtitle1" Color="@(extrato.SaldoAnterior >= 0 ? Color.Success : Color.Error)" Style="font-weight: 700;">
+                        @extrato.SaldoAnterior.ToString("C2")
+                    </MudText>
+                </div>
 
-        <div class="text-end" style="flex: 1; min-width: 120px; border-right: 1px solid #E2E8F0; padding-right: 16px;">
-            <MudText Typo="Typo.caption" Style="color: #64748B; font-weight: 700; text-transform: uppercase;">Saldo Anterior</MudText>
-            <MudText Typo="Typo.subtitle1" Color="@(extrato.SaldoAnterior >= 0 ? Color.Success : Color.Error)" Style="font-weight: 700;">
-                @extrato.SaldoAnterior.ToString("C2")
-            </MudText>
-        </div>
+                <div class="text-end" style="flex: 1; min-width: 120px; border-right: 1px solid #E2E8F0; padding-right: 16px;">
+                    <MudText Typo="Typo.caption" Style="color: #64748B; font-weight: 700; text-transform: uppercase;">Resultado do Mês</MudText>
+                    <MudText Typo="Typo.subtitle1" Color="@(extrato.LucroDoMes >= 0 ? Color.Success : Color.Error)" Style="font-weight: 700;">
+                        @(extrato.LucroDoMes > 0 ? "+" : "")@extrato.LucroDoMes.ToString("C2")
+                    </MudText>
+                </div>
 
-        <div class="text-end" style="flex: 1; min-width: 120px; border-right: 1px solid #E2E8F0; padding-right: 16px;">
-            <MudText Typo="Typo.caption" Style="color: #64748B; font-weight: 700; text-transform: uppercase;">Resultado do Mês</MudText>
-            <MudText Typo="Typo.subtitle1" Color="@(extrato.LucroDoMes >= 0 ? Color.Success : Color.Error)" Style="font-weight: 700;">
-                @(extrato.LucroDoMes > 0 ? "+" : "")@extrato.LucroDoMes.ToString("C2")
-            </MudText>
-        </div>
+                <div class="text-end" style="flex: 1; min-width: 120px; border-right: 1px solid #E2E8F0; padding-right: 16px;">
+                    <MudText Typo="Typo.caption" Style="color: #0F172A; font-weight: 800; text-transform: uppercase;" title="Soma apenas dos lançamentos já pagos/recebidos">Saldo Atual (Real)</MudText>
+                    <MudText Typo="Typo.h5" Color="@(extrato.SaldoReal >= 0 ? Color.Success : Color.Error)" Style="font-weight: 900;">
+                        @extrato.SaldoReal.ToString("C2")
+                    </MudText>
+                </div>
 
-        <div class="text-end" style="flex: 1; min-width: 120px; border-right: 1px solid #E2E8F0; padding-right: 16px;">
-            <MudText Typo="Typo.caption" Style="color: #0F172A; font-weight: 800; text-transform: uppercase;" title="Soma apenas dos lançamentos já pagos/recebidos">Saldo Atual (Real)</MudText>
-            <MudText Typo="Typo.h5" Color="@(extrato.SaldoReal >= 0 ? Color.Success : Color.Error)" Style="font-weight: 900;">
-                @extrato.SaldoReal.ToString("C2")
-            </MudText>
-        </div>
+                <div class="text-end" style="flex: 1; min-width: 120px;">
+                    <MudText Typo="Typo.caption" Style="color: #64748B; font-weight: 800; text-transform: uppercase;" title="Saldo no fim do mês contando os pendentes">Saldo Final (Previsto)</MudText>
+                    <MudText Typo="Typo.h6" Color="@(extrato.SaldoAtual >= 0 ? Color.Success : Color.Error)" Style="font-weight: 700; opacity: 0.7;">
+                        @extrato.SaldoAtual.ToString("C2")
+                    </MudText>
+                </div>
+            </MudPaper>
 
-        <div class="text-end" style="flex: 1; min-width: 120px;">
-            <MudText Typo="Typo.caption" Style="color: #64748B; font-weight: 800; text-transform: uppercase;" title="Saldo no fim do mês contando os pendentes">Saldo Final (Previsto)</MudText>
-            <MudText Typo="Typo.h6" Color="@(extrato.SaldoAtual >= 0 ? Color.Success : Color.Error)" Style="font-weight: 700; opacity: 0.7;">
-                @extrato.SaldoAtual.ToString("C2")
-            </MudText>
-        </div>
-    </MudPaper>
+            @* Realizado x pendente do mês, calculado dos itens do próprio extrato *@
+            <MudGrid Class="mt-3">
+                <MudItem xs="6">
+                    <MudPaper Elevation="0" Class="pa-3 border border-solid mud-border-lines-default" Style="border-radius: 12px; border-left: 5px solid #059669 !important;">
+                        <MudText Typo="Typo.caption" Style="color: #64748B; font-weight: 700; text-transform: uppercase;">Receitas Recebidas</MudText>
+                        <MudText Typo="Typo.subtitle1" Style="font-weight: 800; color: #059669;">@ResumoMes.ReceitasRealizadas.ToString("C2")</MudText>
+                    </MudPaper>
+                </MudItem>
+                <MudItem xs="6">
+                    <MudPaper Elevation="0" Class="pa-3 border border-solid mud-border-lines-default" Style="border-radius: 12px; border-left: 5px solid #DC2626 !important;">
+                        <MudText Typo="Typo.caption" Style="color: #64748B; font-weight: 700; text-transform: uppercase;">Despesas Pagas</MudText>
+                        <MudText Typo="Typo.subtitle1" Style="font-weight: 800; color: #DC2626;">@ResumoMes.DespesasRealizadas.ToString("C2")</MudText>
+                    </MudPaper>
+                </MudItem>
+                <MudItem xs="6">
+                    <MudPaper Elevation="0" Class="pa-3 border border-solid mud-border-lines-default" Style="border-radius: 12px; border-left: 5px solid #86EFAC !important;">
+                        <MudText Typo="Typo.caption" Style="color: #64748B; font-weight: 700; text-transform: uppercase;">Receitas Pendentes</MudText>
+                        <MudText Typo="Typo.subtitle1" Style="font-weight: 800; color: #16A34A;">@ResumoMes.ReceitasPendentes.ToString("C2")</MudText>
+                    </MudPaper>
+                </MudItem>
+                <MudItem xs="6">
+                    <MudPaper Elevation="0" Class="pa-3 border border-solid mud-border-lines-default" Style="border-radius: 12px; border-left: 5px solid #F59E0B !important;">
+                        <MudText Typo="Typo.caption" Style="color: #64748B; font-weight: 700; text-transform: uppercase;">Despesas Pendentes</MudText>
+                        <MudText Typo="Typo.subtitle1" Style="font-weight: 800; color: #D97706;">@ResumoMes.DespesasPendentes.ToString("C2")</MudText>
+                    </MudPaper>
+                </MudItem>
+            </MudGrid>
+        </MudItem>
+
+        <MudItem xs="12" md="5">
+            <MudPaper Elevation="0" Class="pa-4 border border-solid mud-border-lines-default" Style="border-radius: 12px; height: 100%;">
+                <CalendarioMes Ano="@MesSelecionado.Year"
+                               Mes="@MesSelecionado.Month"
+                               Agregados="@AgregadosCalendario"
+                               DiaSelecionado="@_diaSelecionado"
+                               OnDiaSelecionado="AoSelecionarDiaCalendario" />
+            </MudPaper>
+        </MudItem>
+    </MudGrid>
 
     <div class="d-flex flex-wrap justify-space-between align-center gap-3 mb-4">
         <MudButton Variant="Variant.Filled"
@@ -155,68 +184,431 @@ else
         </MudButton>
     </div>
 
-    <MudTable Items="@extrato.Lancamentos" Hover="true" Striped="true" Dense="true" Breakpoint="Breakpoint.Sm" Class="pejota-table">
-        <HeaderContent>
-            <MudTh>Data</MudTh>
-            <MudTh>Descrição</MudTh>
-            <MudTh>Categoria</MudTh>
-            <MudTh>Valor</MudTh>
-            <MudTh>Situação</MudTh>
-            <MudTh>Ações</MudTh>
-        </HeaderContent>
-        <RowTemplate>
-            <MudTd DataLabel="Data">@context.Data.ToString("dd/MM/yyyy")</MudTd>
-            <MudTd DataLabel="Descrição">
-                <div class="d-flex align-center">
-                    <MudText Style="@(context.Pago ? "text-decoration: line-through; color: #94A3B8;" : "")">
-                        @context.Descricao
-                    </MudText>
-                    @if (context.EhRecorrente)
+    <MudPaper Elevation="0" Class="pa-4 mb-4 border border-solid mud-border-lines-default" Style="border-radius: 12px;">
+        <MudGrid Spacing="2">
+            <MudItem xs="12" sm="6" md="3">
+                <MudTextField T="string"
+                              Value="_busca"
+                              ValueChanged="AoMudarBusca"
+                              Label="Buscar"
+                              Placeholder="Descrição ou categoria"
+                              Immediate="true"
+                              Clearable="true"
+                              Adornment="Adornment.Start"
+                              AdornmentIcon="@Icons.Material.Filled.Search"
+                              Margin="Margin.Dense"
+                              Variant="Variant.Outlined" />
+            </MudItem>
+
+            <MudItem xs="6" sm="3" md="2">
+                <MudSelect T="string" @bind-Value="_filtroTipo" Label="Tipo" Margin="Margin.Dense" Variant="Variant.Outlined">
+                    <MudSelectItem Value="@("Todos")">Todos</MudSelectItem>
+                    <MudSelectItem Value="@("Receitas")">Receitas</MudSelectItem>
+                    <MudSelectItem Value="@("Despesas")">Despesas</MudSelectItem>
+                </MudSelect>
+            </MudItem>
+
+            <MudItem xs="6" sm="3" md="2">
+                <MudSelect T="Guid?" @bind-Value="_filtroCategoriaId" Label="Categoria" Margin="Margin.Dense" Variant="Variant.Outlined">
+                    <MudSelectItem T="Guid?" Value="@((Guid?)null)">Todas</MudSelectItem>
+                    @foreach (var opcao in OpcoesCategorias)
                     {
-                        <MudChip T="string" Size="Size.Small" Color="Color.Info" Variant="Variant.Text" Class="ml-2">
-                            @context.ParcelaAtual/@context.TotalParcelas
-                        </MudChip>
+                        <MudSelectItem T="Guid?" Value="@((Guid?)opcao.Id)">@opcao.Nome</MudSelectItem>
                     }
-                </div>
-            </MudTd>
+                </MudSelect>
+            </MudItem>
 
-            <MudTd DataLabel="Categoria">
-                <MudChip T="string"
-                         Size="Size.Small"
-                         Color="@(context.Tipo == "Receita" ? Color.Success : Color.Error)"
-                         Variant="Variant.Outlined"
-                         Icon="@(context.Tipo == "Receita" ? Icons.Material.Filled.ArrowUpward : Icons.Material.Filled.ArrowDownward)">
-                    @context.Categoria
+            <MudItem xs="6" sm="3" md="2">
+                <MudSelect T="string" @bind-Value="_filtroSituacao" Label="Situação" Margin="Margin.Dense" Variant="Variant.Outlined">
+                    <MudSelectItem Value="@("Todos")">Todos</MudSelectItem>
+                    <MudSelectItem Value="@("Realizados")">Realizados</MudSelectItem>
+                    <MudSelectItem Value="@("Pendentes")">Pendentes</MudSelectItem>
+                </MudSelect>
+            </MudItem>
+
+            <MudItem xs="6" sm="3" md="2">
+                <MudSelect T="string" @bind-Value="_filtroRecorrencia" Label="Recorrência" Margin="Margin.Dense" Variant="Variant.Outlined">
+                    <MudSelectItem Value="@("Todos")">Todos</MudSelectItem>
+                    <MudSelectItem Value="@("Recorrentes")">Recorrentes</MudSelectItem>
+                    <MudSelectItem Value="@("Avulsos")">Avulsos</MudSelectItem>
+                </MudSelect>
+            </MudItem>
+
+            @* Ordenação por seletor: equivalente aos cabeçalhos clicáveis, pensado para o celular *@
+            <MudHidden Breakpoint="Breakpoint.MdAndUp">
+                <MudItem xs="9" sm="6">
+                    <MudSelect T="string" @bind-Value="OrdenacaoTexto" Label="Ordenar por" Margin="Margin.Dense" Variant="Variant.Outlined">
+                        <MudSelectItem Value="@(nameof(OrdenacaoLancamento.Data))">Data</MudSelectItem>
+                        <MudSelectItem Value="@(nameof(OrdenacaoLancamento.Descricao))">Descrição</MudSelectItem>
+                        <MudSelectItem Value="@(nameof(OrdenacaoLancamento.Categoria))">Categoria</MudSelectItem>
+                        <MudSelectItem Value="@(nameof(OrdenacaoLancamento.Valor))">Valor</MudSelectItem>
+                        <MudSelectItem Value="@(nameof(OrdenacaoLancamento.Situacao))">Situação</MudSelectItem>
+                    </MudSelect>
+                </MudItem>
+                <MudItem xs="3" Class="d-flex align-center">
+                    <MudTooltip Text="@(_ordenacaoAscendente ? "Ordem crescente — tocar para inverter" : "Ordem decrescente — tocar para inverter")">
+                        <MudIconButton Icon="@(_ordenacaoAscendente ? Icons.Material.Filled.ArrowUpward : Icons.Material.Filled.ArrowDownward)"
+                                       Color="Color.Primary"
+                                       Variant="Variant.Outlined"
+                                       OnClick="InverterDirecaoOrdenacao" />
+                    </MudTooltip>
+                </MudItem>
+            </MudHidden>
+        </MudGrid>
+
+        <div class="d-flex flex-wrap align-center gap-2 mt-3">
+            <MudText Typo="Typo.body2" Style="color: #64748B;">
+                @ItensVisiveis.Count de @extrato.Lancamentos.Count lançamentos no mês
+            </MudText>
+
+            @if (_diaSelecionado.HasValue)
+            {
+                <MudChip T="string" Color="Color.Primary" Variant="Variant.Filled" Size="Size.Small" OnClose="LimparDiaSelecionado">
+                    Dia @_diaSelecionado.Value.ToString("00")/@MesSelecionado.Month.ToString("00")
                 </MudChip>
-            </MudTd>
+            }
 
-            <MudTd DataLabel="Valor">
-                <MudText Color="@(context.Valor >= 0 ? Color.Success : Color.Error)" Style="font-weight: 700;">
-                    @context.Valor.ToString("C2")
-                </MudText>
-            </MudTd>
+            <MudSpacer />
 
-            <MudTd DataLabel="Situação">
-                <MudTooltip Text="@(context.Pago ? "Marcar como pendente" : "Marcar como pago/recebido")">
-                    <MudIconButton Icon="@(context.Pago? Icons.Material.Filled.CheckCircle : Icons.Material.Filled.RadioButtonUnchecked)"
-                                   Color="@(context.Pago ? Color.Success : Color.Default)"
-                                   OnClick="@(() => AlternarStatusPagamento(context))"
-                                   Size="Size.Small" />
-                </MudTooltip>
-            </MudTd>
+            <MudButton Variant="Variant.Text"
+                       Color="Color.Secondary"
+                       StartIcon="@Icons.Material.Filled.FilterAltOff"
+                       OnClick="LimparFiltros"
+                       Disabled="!TemFiltroAtivo">
+                Limpar filtros
+            </MudButton>
+        </div>
+    </MudPaper>
 
-            <MudTd DataLabel="Ações">
-                <MudIconButton Icon="@Icons.Material.Filled.Edit" Color="Color.Warning" OnClick="@(() => AbrirDialog(context))" />
-                <MudIconButton Icon="@Icons.Material.Filled.Delete" Color="Color.Error" OnClick="@(() => ConfirmarExclusaoComOpcoes(context))" />
-            </MudTd>
-        </RowTemplate>
-    </MudTable>
+    @if (!ItensVisiveis.Any())
+    {
+        <MudEmptyState Title="Nenhum lançamento encontrado"
+                       Message="Nenhum item do mês bate com os filtros atuais. Ajuste ou limpe os filtros para ver o extrato completo."
+                       Icon="@Icons.Material.Filled.FilterAltOff"
+                       IconColor="Color.Secondary"
+                       ActionText="Limpar filtros"
+                       OnActionClick="LimparFiltros" />
+    }
+    else
+    {
+        @* Desktop: tabela com cabeçalhos clicáveis e grupos por dia *@
+        <MudHidden Breakpoint="Breakpoint.SmAndDown">
+            <MudPaper Elevation="0" Class="border border-solid mud-border-lines-default" Style="border-radius: 12px; overflow: hidden;">
+                <MudSimpleTable Hover="true" Dense="true" Class="lancamentos-tabela">
+                    <thead>
+                        <tr>
+                            <th>
+                                <span class="lanc-th-ordenavel" @onclick="() => AlternarOrdenacao(OrdenacaoLancamento.Data)">
+                                    Data
+                                    @if (_ordenacao == OrdenacaoLancamento.Data)
+                                    {
+                                        <MudIcon Icon="@(_ordenacaoAscendente ? Icons.Material.Filled.ArrowUpward : Icons.Material.Filled.ArrowDownward)" Size="Size.Small" />
+                                    }
+                                </span>
+                            </th>
+                            <th>
+                                <span class="lanc-th-ordenavel" @onclick="() => AlternarOrdenacao(OrdenacaoLancamento.Descricao)">
+                                    Descrição
+                                    @if (_ordenacao == OrdenacaoLancamento.Descricao)
+                                    {
+                                        <MudIcon Icon="@(_ordenacaoAscendente ? Icons.Material.Filled.ArrowUpward : Icons.Material.Filled.ArrowDownward)" Size="Size.Small" />
+                                    }
+                                </span>
+                            </th>
+                            <th>
+                                <span class="lanc-th-ordenavel" @onclick="() => AlternarOrdenacao(OrdenacaoLancamento.Categoria)">
+                                    Categoria
+                                    @if (_ordenacao == OrdenacaoLancamento.Categoria)
+                                    {
+                                        <MudIcon Icon="@(_ordenacaoAscendente ? Icons.Material.Filled.ArrowUpward : Icons.Material.Filled.ArrowDownward)" Size="Size.Small" />
+                                    }
+                                </span>
+                            </th>
+                            <th>
+                                <span class="lanc-th-ordenavel" @onclick="() => AlternarOrdenacao(OrdenacaoLancamento.Valor)">
+                                    Valor
+                                    @if (_ordenacao == OrdenacaoLancamento.Valor)
+                                    {
+                                        <MudIcon Icon="@(_ordenacaoAscendente ? Icons.Material.Filled.ArrowUpward : Icons.Material.Filled.ArrowDownward)" Size="Size.Small" />
+                                    }
+                                </span>
+                            </th>
+                            <th>
+                                <span class="lanc-th-ordenavel" @onclick="() => AlternarOrdenacao(OrdenacaoLancamento.Situacao)">
+                                    Situação
+                                    @if (_ordenacao == OrdenacaoLancamento.Situacao)
+                                    {
+                                        <MudIcon Icon="@(_ordenacaoAscendente ? Icons.Material.Filled.ArrowUpward : Icons.Material.Filled.ArrowDownward)" Size="Size.Small" />
+                                    }
+                                </span>
+                            </th>
+                            <th>Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var grupo in GruposVisiveis)
+                        {
+                            <tr class="lanc-grupo-dia">
+                                <td colspan="6">
+                                    <span style="text-transform: capitalize;">@grupo.Data.ToString("dddd, dd 'de' MMMM", PtBr)</span>
+                                    <span class="lanc-grupo-subtotal" style="color: @(grupo.Subtotal >= 0 ? "#059669" : "#DC2626");">
+                                        Subtotal do dia: @grupo.Subtotal.ToString("C2")
+                                    </span>
+                                </td>
+                            </tr>
+
+                            @foreach (var item in grupo.Itens)
+                            {
+                                <tr>
+                                    <td>@item.Data.ToString("dd/MM/yyyy")</td>
+                                    <td>
+                                        <div class="d-flex align-center">
+                                            <MudText Style="@(item.Pago ? "text-decoration: line-through; color: #94A3B8;" : "")">
+                                                @item.Descricao
+                                            </MudText>
+                                            @if (item.EhRecorrente)
+                                            {
+                                                <MudChip T="string" Size="Size.Small" Color="Color.Info" Variant="Variant.Text" Class="ml-2">
+                                                    @item.ParcelaAtual/@item.TotalParcelas
+                                                </MudChip>
+                                            }
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <MudChip T="string"
+                                                 Size="Size.Small"
+                                                 Color="@(item.Tipo == "Receita" ? Color.Success : Color.Error)"
+                                                 Variant="Variant.Outlined"
+                                                 Icon="@(item.Tipo == "Receita" ? Icons.Material.Filled.ArrowUpward : Icons.Material.Filled.ArrowDownward)">
+                                            @item.Categoria
+                                        </MudChip>
+                                    </td>
+                                    <td>
+                                        <MudText Color="@(item.Valor >= 0 ? Color.Success : Color.Error)" Style="font-weight: 700;">
+                                            @item.Valor.ToString("C2")
+                                        </MudText>
+                                    </td>
+                                    <td>
+                                        <MudTooltip Text="@(item.Pago ? "Marcar como pendente" : "Marcar como pago/recebido")">
+                                            <MudIconButton Icon="@(item.Pago ? Icons.Material.Filled.CheckCircle : Icons.Material.Filled.RadioButtonUnchecked)"
+                                                           Color="@(item.Pago ? Color.Success : Color.Default)"
+                                                           OnClick="@(() => AlternarStatusPagamento(item))"
+                                                           Size="Size.Small" />
+                                        </MudTooltip>
+                                    </td>
+                                    <td>
+                                        <MudIconButton Icon="@Icons.Material.Filled.Edit" Color="Color.Warning" OnClick="@(() => AbrirDialog(item))" />
+                                        <MudIconButton Icon="@Icons.Material.Filled.Delete" Color="Color.Error" OnClick="@(() => ConfirmarExclusaoComOpcoes(item))" />
+                                    </td>
+                                </tr>
+                            }
+                        }
+                    </tbody>
+                </MudSimpleTable>
+            </MudPaper>
+        </MudHidden>
+
+        @* Celular: cards agrupados por dia, sem overflow horizontal *@
+        <MudHidden Breakpoint="Breakpoint.MdAndUp">
+            @foreach (var grupo in GruposVisiveis)
+            {
+                <div class="lanc-grupo-cabecalho">
+                    <span style="text-transform: capitalize;">@grupo.Data.ToString("dddd, dd 'de' MMMM", PtBr)</span>
+                    <span style="font-weight: 800; color: @(grupo.Subtotal >= 0 ? "#059669" : "#DC2626");">
+                        @grupo.Subtotal.ToString("C2")
+                    </span>
+                </div>
+
+                @foreach (var item in grupo.Itens)
+                {
+                    <MudPaper Elevation="0" Class="lanc-card pa-3 mb-2 border border-solid mud-border-lines-default" Style="border-radius: 12px;">
+                        <div class="d-flex align-start justify-space-between gap-2">
+                            <MudText Typo="Typo.body2" Style="@($"font-weight: 600; color: #1E293B; {(item.Pago ? "text-decoration: line-through; color: #94A3B8;" : "")}")">
+                                @item.Descricao
+                            </MudText>
+                            <MudText Typo="Typo.body2" Color="@(item.Valor >= 0 ? Color.Success : Color.Error)" Style="font-weight: 800; white-space: nowrap;">
+                                @item.Valor.ToString("C2")
+                            </MudText>
+                        </div>
+
+                        <div class="d-flex align-center flex-wrap gap-1 mt-2">
+                            <MudChip T="string"
+                                     Size="Size.Small"
+                                     Color="@(item.Tipo == "Receita" ? Color.Success : Color.Error)"
+                                     Variant="Variant.Outlined"
+                                     Icon="@(item.Tipo == "Receita" ? Icons.Material.Filled.ArrowUpward : Icons.Material.Filled.ArrowDownward)">
+                                @item.Categoria
+                            </MudChip>
+
+                            @if (item.EhRecorrente)
+                            {
+                                <MudChip T="string" Size="Size.Small" Color="Color.Info" Variant="Variant.Text">
+                                    @item.ParcelaAtual/@item.TotalParcelas
+                                </MudChip>
+                            }
+
+                            <MudSpacer />
+
+                            <MudTooltip Text="@(item.Pago ? "Marcar como pendente" : "Marcar como pago/recebido")">
+                                <MudIconButton Icon="@(item.Pago ? Icons.Material.Filled.CheckCircle : Icons.Material.Filled.RadioButtonUnchecked)"
+                                               Color="@(item.Pago ? Color.Success : Color.Default)"
+                                               OnClick="@(() => AlternarStatusPagamento(item))"
+                                               Size="Size.Small" />
+                            </MudTooltip>
+                            <MudIconButton Icon="@Icons.Material.Filled.Edit" Color="Color.Warning" Size="Size.Small" OnClick="@(() => AbrirDialog(item))" />
+                            <MudIconButton Icon="@Icons.Material.Filled.Delete" Color="Color.Error" Size="Size.Small" OnClick="@(() => ConfirmarExclusaoComOpcoes(item))" />
+                        </div>
+                    </MudPaper>
+                }
+            }
+        </MudHidden>
+    }
 }
 
 @code {
     private ExtratoDto? extrato;
     private bool _carregando = true;
     private DateTime? _dataFiltro = new DateTime(DateTime.Now.Year, DateTime.Now.Month, 1);
+
+    private static readonly CultureInfo PtBr = new("pt-BR");
+
+    // --- Filtros, ordenação e calendário (PR 4) ---
+    private string _busca = string.Empty;
+    private string _filtroTipo = "Todos";
+    private Guid? _filtroCategoriaId;
+    private string _filtroSituacao = "Todos";
+    private string _filtroRecorrencia = "Todos";
+    private int? _diaSelecionado;
+    private OrdenacaoLancamento _ordenacao = OrdenacaoLancamento.Data;
+    private bool _ordenacaoAscendente = true;
+    private List<CategoriaDto>? _categoriasApi;
+
+    private DateTime MesSelecionado => _dataFiltro ?? new DateTime(DateTime.Now.Year, DateTime.Now.Month, 1);
+
+    private ResumoRealizadoPendente ResumoMes =>
+        extrato?.Lancamentos == null
+            ? new ResumoRealizadoPendente()
+            : ExtratoCalculos.CalcularResumo(extrato.Lancamentos);
+
+    private Dictionary<int, DiaResumo> AgregadosCalendario =>
+        extrato?.Lancamentos == null
+            ? new Dictionary<int, DiaResumo>()
+            : ExtratoCalculos.AgregarPorDia(extrato.Lancamentos);
+
+    private List<LancamentoDto> ItensFiltrados =>
+        extrato?.Lancamentos == null
+            ? new List<LancamentoDto>()
+            : ExtratoCalculos.Filtrar(extrato.Lancamentos, _busca, _filtroTipo, _filtroCategoriaId, _filtroSituacao, _filtroRecorrencia, _diaSelecionado);
+
+    private List<LancamentoDto> ItensVisiveis =>
+        ExtratoCalculos.Ordenar(ItensFiltrados, _ordenacao, _ordenacaoAscendente);
+
+    private class GrupoDia
+    {
+        public DateTime Data { get; set; }
+        public List<LancamentoDto> Itens { get; set; } = new();
+        public decimal Subtotal => Itens.Sum(i => i.Valor);
+    }
+
+    private List<GrupoDia> GruposVisiveis
+    {
+        get
+        {
+            var grupos = ItensVisiveis
+                .GroupBy(l => l.Data.Date)
+                .Select(g => new GrupoDia { Data = g.Key, Itens = g.ToList() });
+
+            // Ordenando por data, a direção vale também para os grupos;
+            // nos demais campos os grupos seguem em ordem cronológica e
+            // a ordenação escolhida vale dentro de cada dia.
+            if (_ordenacao == OrdenacaoLancamento.Data)
+            {
+                return _ordenacaoAscendente
+                    ? grupos.OrderBy(g => g.Data).ToList()
+                    : grupos.OrderByDescending(g => g.Data).ToList();
+            }
+
+            return grupos.OrderBy(g => g.Data).ToList();
+        }
+    }
+
+    private List<(Guid Id, string Nome)> OpcoesCategorias
+    {
+        get
+        {
+            var mapa = new Dictionary<Guid, string>();
+
+            // Categorias presentes nos itens do mês — inclui a de sistema "Outros",
+            // que não vem na lista comum de categorias.
+            if (extrato?.Lancamentos != null)
+            {
+                foreach (var lancamento in extrato.Lancamentos)
+                {
+                    if (lancamento.CategoriaId != Guid.Empty && !mapa.ContainsKey(lancamento.CategoriaId))
+                        mapa[lancamento.CategoriaId] = lancamento.Categoria;
+                }
+            }
+
+            if (_categoriasApi != null)
+            {
+                foreach (var categoria in _categoriasApi)
+                {
+                    if (!mapa.ContainsKey(categoria.Id))
+                        mapa[categoria.Id] = categoria.Nome;
+                }
+            }
+
+            return mapa
+                .OrderBy(kv => kv.Value, StringComparer.OrdinalIgnoreCase)
+                .Select(kv => (kv.Key, kv.Value))
+                .ToList();
+        }
+    }
+
+    private bool TemFiltroAtivo =>
+        !string.IsNullOrWhiteSpace(_busca) ||
+        _filtroTipo != "Todos" ||
+        _filtroCategoriaId.HasValue ||
+        _filtroSituacao != "Todos" ||
+        _filtroRecorrencia != "Todos" ||
+        _diaSelecionado.HasValue;
+
+    private string OrdenacaoTexto
+    {
+        get => _ordenacao.ToString();
+        set => _ordenacao = Enum.Parse<OrdenacaoLancamento>(value);
+    }
+
+    private void AoMudarBusca(string valor) => _busca = valor ?? string.Empty;
+
+    private void AoSelecionarDiaCalendario(int? dia) => _diaSelecionado = dia;
+
+    private void LimparDiaSelecionado(MudChip<string> chip) => _diaSelecionado = null;
+
+    private void AlternarOrdenacao(OrdenacaoLancamento campo)
+    {
+        if (_ordenacao == campo)
+        {
+            _ordenacaoAscendente = !_ordenacaoAscendente;
+        }
+        else
+        {
+            _ordenacao = campo;
+            _ordenacaoAscendente = true;
+        }
+    }
+
+    private void InverterDirecaoOrdenacao() => _ordenacaoAscendente = !_ordenacaoAscendente;
+
+    private void LimparFiltros()
+    {
+        _busca = string.Empty;
+        _filtroTipo = "Todos";
+        _filtroCategoriaId = null;
+        _filtroSituacao = "Todos";
+        _filtroRecorrencia = "Todos";
+        _diaSelecionado = null;
+    }
 
     public enum TipoExclusaoRecorrencia
     {
@@ -232,7 +624,7 @@ else
             CloseOnEscapeKey = true,
             MaxWidth = MaxWidth.Small,
             FullWidth = true,
-            BackgroundClass = "modal-exclusao-pejota" 
+            BackgroundClass = "modal-exclusao-pejota"
         };
 
         if (lancamento.EhRecorrente)
@@ -281,7 +673,7 @@ else
 
             var url = $"api/Lancamentos/{id}?tipoExclusao={valor}";
 
-            Console.WriteLine($"Chamando URL: {url}"); 
+            Console.WriteLine($"Chamando URL: {url}");
 
             var response = await Http.DeleteAsync(url);
 
@@ -325,11 +717,13 @@ else
         }
     }
 
-    private async Task CarregarExtrato()
+    private async Task CarregarExtrato(bool limparDia = false)
     {
         try
         {
             _carregando = true;
+            if (limparDia) _diaSelecionado = null;
+
             var idContaSelecionada = FinanceState.SelectedAccountId;
 
             var mes = _dataFiltro?.Month ?? DateTime.Now.Month;
@@ -350,6 +744,18 @@ else
                     FinanceState.SetAccount(contaAtiva.Id, contaAtiva.Nome);
                 }
             }
+
+            if (_categoriasApi == null)
+            {
+                try { _categoriasApi = await Http.GetFromJsonAsync<List<CategoriaDto>>("api/categorias"); }
+                catch { /* As opções também nascem dos itens do mês; a lista é complementar. */ }
+            }
+
+            // Se a categoria filtrada não existe mais nas opções, volta para "Todas".
+            if (_filtroCategoriaId.HasValue && !OpcoesCategorias.Any(o => o.Id == _filtroCategoriaId.Value))
+            {
+                _filtroCategoriaId = null;
+            }
         }
         catch (Exception ex)
         {
@@ -363,7 +769,7 @@ else
 
     private async Task BuscarPorPeriodo()
     {
-        await CarregarExtrato();
+        await CarregarExtrato(limparDia: true);
         StateHasChanged();
     }
 
@@ -383,7 +789,7 @@ else
     {
         await InvokeAsync(async () =>
         {
-            await CarregarExtrato();
+            await CarregarExtrato(limparDia: true);
             StateHasChanged();
         });
     }

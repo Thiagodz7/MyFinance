@@ -49,8 +49,12 @@ else
               Class="pejota-table rounded-lg border border-solid mud-border-lines-default">
 
         <HeaderContent>
-            <MudTh Style="font-weight: 600; color: #1E293B;">Nome</MudTh>
-            <MudTh Style="font-weight: 600; color: #1E293B;">Tipo</MudTh>
+            <MudTh Style="font-weight: 600; color: #1E293B;">
+                <MudTableSortLabel SortBy="new Func<CategoriaDto, object>(x => x.Nome)" InitialDirection="SortDirection.Ascending">Nome</MudTableSortLabel>
+            </MudTh>
+            <MudTh Style="font-weight: 600; color: #1E293B;">
+                <MudTableSortLabel SortBy="new Func<CategoriaDto, object>(x => x.Tipo)">Tipo</MudTableSortLabel>
+            </MudTh>
             <MudTh Style="text-align: right; font-weight: 600; color: #1E293B;">Ações</MudTh>
         </HeaderContent>
 
