@@ -64,7 +64,7 @@
 
 <MudText Typo="Typo.h4" Class="mb-4">Extrato</MudText>
 
-<div class="d-flex align-center gap-4 mb-4" style="max-width: 300px;">
+<div class="d-flex align-center gap-4 mb-4" style="max-width: 340px; width: 100%;">
     @*   <ResponsiveDatePicker Label="Mês de Referência"
                               @bind-Date="_dataFiltro"
                               IsMonthPicker="true"
@@ -101,7 +101,7 @@ else
 {
    
 
-    <MudPaper Class="pa-4 mb-6 d-flex flex-wrap justify-space-between align-center gap-4" Elevation="0" Style="border: 1px solid #E2E8F0; border-radius: 12px; background-color: #F8FAFC;">
+    <MudPaper Class="extrato-resumo pa-4 mb-6 d-flex flex-wrap justify-space-between align-center gap-4" Elevation="0" Style="border: 1px solid #E2E8F0; border-radius: 12px; background-color: #F8FAFC;">
 
         <div style="flex: 1; min-width: 150px;">
             <MudText Typo="Typo.caption" Style="color: #94A3B8; font-weight: 700; text-transform: uppercase;">Conta Selecionada</MudText>
@@ -137,7 +137,7 @@ else
         </div>
     </MudPaper>
 
-    <div class="d-flex justify-space-between align-center mb-4">
+    <div class="d-flex flex-wrap justify-space-between align-center gap-3 mb-4">
         <MudButton Variant="Variant.Filled"
                    Color="Color.Primary"
                    StartIcon="@Icons.Material.Filled.Add"
@@ -155,7 +155,7 @@ else
         </MudButton>
     </div>
 
-    <MudTable Items="@extrato.Lancamentos" Hover="true" Striped="true" Dense="true">
+    <MudTable Items="@extrato.Lancamentos" Hover="true" Striped="true" Dense="true" Breakpoint="Breakpoint.Sm" Class="pejota-table">
         <HeaderContent>
             <MudTh>Data</MudTh>
             <MudTh>Descrição</MudTh>
@@ -313,7 +313,7 @@ else
         parameters.Add("LancamentoEditar", lancamentoParaEditar);
 
         var title = lancamentoParaEditar == null ? "Novo Lançamento" : "Editar Lançamento";
-        var options = new DialogOptions { CloseOnEscapeKey = true, MaxWidth = MaxWidth.Medium, FullWidth = true };
+        var options = new DialogOptions { CloseOnEscapeKey = true, CloseButton = true, MaxWidth = MaxWidth.Medium, FullWidth = true };
 
         var dialog = await DialogService.ShowAsync<LancamentoDialog>(title, parameters, options);
         var result = await dialog.Result;

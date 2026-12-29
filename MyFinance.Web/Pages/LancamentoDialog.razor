@@ -1,20 +1,21 @@
 ﻿@using MyFinance.Web.DTOs
+@using MyFinance.Web.Shared
 @inject HttpClient Http
 @inject ISnackbar Snackbar
 
 <MudDialog>
     <DialogContent>
-        <MudGrid>
+        <MudGrid Spacing="3">
             <MudItem xs="12">
                 <MudTextField @bind-Value="Descricao" Label="Descrição" Variant="Variant.Outlined" Margin="Margin.Dense" />
             </MudItem>
 
-            <MudItem xs="6">
+            <MudItem xs="12" sm="6">
                 @* Valor sempre positivo visualmente *@
                 <MudNumericField @bind-Value="Valor" Label="Valor" Variant="Variant.Outlined" Margin="Margin.Dense" Adornment="Adornment.Start" AdornmentText="R$" Format="N2" Min="0.01M" />
             </MudItem>
 
-            <MudItem xs="6">
+            <MudItem xs="12" sm="6">
                 @* Tipo desbloqueado para permitir corrigir sinal (Receita vs Despesa) *@
                 <MudSelect T="string" Label="Tipo" @bind-Value="TipoSelecionado"
                            AnchorOrigin="Origin.BottomCenter" Variant="Variant.Outlined"
@@ -34,25 +35,11 @@
                 </MudSelect>
             </MudItem>
 
-            <MudItem xs="6">
-                @* --- VERSÃO PC: Calendário elegante do MudBlazor --- *@
-                <MudHidden Breakpoint="Breakpoint.SmAndDown">
-                    <MudDatePicker Label="Data" @bind-Date="DataVencimento" Variant="Variant.Outlined" Margin="Margin.Dense" />
-                </MudHidden>
-
-                @* --- VERSÃO MOBILE: Seletor Nativo do Android/iOS --- *@
-                <MudHidden Breakpoint="Breakpoint.MdAndUp">
-                    <MudTextField T="DateTime?"
-                                  Label="Data"
-                                  @bind-Value="DataVencimento"
-                                  InputType="InputType.Date"
-                                  Variant="Variant.Outlined"
-                                  Margin="Margin.Dense"
-                                  Format="yyyy-MM-dd" />
-                </MudHidden>
+            <MudItem xs="12" sm="6">
+                <ResponsiveDatePicker Label="Data" @bind-Date="DataVencimento" />
             </MudItem>
 
-            <MudItem xs="6">
+            <MudItem xs="12" sm="6">
                 @* Disabled se estiver editando *@
                 <MudSelect T="CategoriaDto"
                            Label="Categoria"
@@ -95,14 +82,14 @@
 
             @if (EhRecorrente)
             {
-                <MudItem xs="6">
+                <MudItem xs="12" sm="6">
                     <MudSelect T="int" Label="Frequência" @bind-Value="Frequencia" Variant="Variant.Outlined" Margin="Margin.Dense">
                         <MudSelectItem Value="1">Semanal</MudSelectItem>
                         <MudSelectItem Value="2">Mensal</MudSelectItem>
                         <MudSelectItem Value="3">Anual</MudSelectItem>
                     </MudSelect>
                 </MudItem>
-                <MudItem xs="6">
+                <MudItem xs="12" sm="6">
                     <MudNumericField @bind-Value="TotalParcelas" Label="Parcelas" Variant="Variant.Outlined" Margin="Margin.Dense" Min="2" Max="120" />
                 </MudItem>
             }

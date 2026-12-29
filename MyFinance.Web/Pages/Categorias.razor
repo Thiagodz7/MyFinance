@@ -45,7 +45,8 @@ else
               Striped="true"
               Dense="true"
               Elevation="0"
-              Class="rounded-lg border border-solid mud-border-lines-default">
+              Breakpoint="Breakpoint.Sm"
+              Class="pejota-table rounded-lg border border-solid mud-border-lines-default">
 
         <HeaderContent>
             <MudTh Style="font-weight: 600; color: #1E293B;">Nome</MudTh>
@@ -109,7 +110,7 @@ else
         parameters.Add("Model", categoria);
 
         var title = categoria == null ? "Nova Categoria" : "Editar Categoria";
-        var options = new DialogOptions { CloseOnEscapeKey = true, MaxWidth = MaxWidth.Small, FullWidth = true };
+        var options = new DialogOptions { CloseOnEscapeKey = true, CloseButton = true, MaxWidth = MaxWidth.Small, FullWidth = true };
 
         var dialog = await DialogService.ShowAsync<CategoriaDialog>(title, parameters, options);
         var result = await dialog.Result;

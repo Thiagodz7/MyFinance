@@ -55,27 +55,27 @@ else
 {
     <MudGrid Class="mb-6">
         <MudItem xs="12" sm="6" lg="3">
-            <MudPaper Elevation="0" Class="pa-4 border border-solid mud-border-lines-default" Style="border-radius: 16px; border-left: 6px solid #10B981 !important;">
+            <MudPaper Elevation="0" Class="pejota-kpi-card pa-4 border border-solid mud-border-lines-default" Style="border-radius: 16px; border-left: 6px solid #059669 !important;">
                 <div class="d-flex align-center">
                     <MudIcon Icon="@Icons.Material.Filled.ArrowUpward" Color="Color.Success" Class="mr-3" />
                     <MudText Typo="Typo.subtitle2" Style="color: #64748B; font-weight: 600;">RECEITAS (MÊS)</MudText>
                 </div>
-                <MudText Typo="Typo.h5" Class="mt-2" Style="font-weight: 800; color: #10B981;">@dashboard.TotalReceitas.ToString("C2")</MudText>
+                <MudText Typo="Typo.h5" Class="mt-2" Style="font-weight: 800; color: #059669;">@dashboard.TotalReceitas.ToString("C2")</MudText>
             </MudPaper>
         </MudItem>
 
         <MudItem xs="12" sm="6" lg="3">
-            <MudPaper Elevation="0" Class="pa-4 border border-solid mud-border-lines-default" Style="border-radius: 16px; border-left: 6px solid #EF4444 !important;">
+            <MudPaper Elevation="0" Class="pejota-kpi-card pa-4 border border-solid mud-border-lines-default" Style="border-radius: 16px; border-left: 6px solid #DC2626 !important;">
                 <div class="d-flex align-center">
                     <MudIcon Icon="@Icons.Material.Filled.ArrowDownward" Color="Color.Error" Class="mr-3" />
                     <MudText Typo="Typo.subtitle2" Style="color: #64748B; font-weight: 600;">DESPESAS (MÊS)</MudText>
                 </div>
-                <MudText Typo="Typo.h5" Class="mt-2" Style="font-weight: 800; color: #EF4444;">@dashboard.TotalDespesas.ToString("C2")</MudText>
+                <MudText Typo="Typo.h5" Class="mt-2" Style="font-weight: 800; color: #DC2626;">@dashboard.TotalDespesas.ToString("C2")</MudText>
             </MudPaper>
         </MudItem>
 
         <MudItem xs="12" sm="6" lg="3">
-            <MudPaper Elevation="0" Class="pa-4 border border-solid mud-border-lines-default" Style="border-radius: 16px; border-left: 6px solid #3B82F6 !important;">
+            <MudPaper Elevation="0" Class="pejota-kpi-card pa-4 border border-solid mud-border-lines-default" Style="border-radius: 16px; border-left: 6px solid #2563EB !important;">
                 <div class="d-flex align-center">
                     <MudIcon Icon="@Icons.Material.Filled.AccountBalanceWallet" Color="Color.Info" Class="mr-3" />
                     <MudText Typo="Typo.subtitle2" Style="color: #64748B; font-weight: 600;">LUCRO (MÊS)</MudText>
@@ -85,7 +85,7 @@ else
         </MudItem>
 
         <MudItem xs="12" sm="6" lg="3">
-            <MudPaper Elevation="0" Class="pa-4 border border-solid mud-border-lines-default" Style="border-radius: 16px; border-left: 6px solid #8B5CF6 !important; background-color: #F5F3FF;">
+            <MudPaper Elevation="0" Class="pejota-kpi-card pa-4 border border-solid mud-border-lines-default" Style="border-radius: 16px; border-left: 6px solid #8B5CF6 !important; background-color: #F5F3FF;">
                 <div class="d-flex align-center">
                     <MudIcon Icon="@Icons.Material.Filled.EventAvailable" Style="color: #8B5CF6;" Class="mr-3" />
                     <MudText Typo="Typo.subtitle2" Style="color: #64748B; font-weight: 800;">LUCRO ANUAL</MudText>
@@ -163,7 +163,7 @@ else
                     <MudGrid>
                         <MudItem xs="12" lg="7">
                             <div style="width: 100%; overflow-x: auto; padding-bottom: 10px;">
-                                <div style="min-width: 400px;">
+                                <div style="min-width: 320px;">
                                     <MudChart ChartType="ChartType.Line" ChartSeries="@seriesPrevisao" XAxisLabels="@labelsPrevisao" Width="100%" Height="320px" ChartOptions="@_lineOptions" />
                                 </div>
                             </div>
@@ -171,13 +171,13 @@ else
 
                         <MudItem xs="12" lg="5">
                             <div class="previsao-card" style="width: 100%; overflow-x: auto;">
-                                <table class="w-100" style="border-collapse: collapse; min-width: 350px;">
+                                <table class="previsao-table w-100" style="border-collapse: collapse; min-width: 320px;">
                                     <thead class="header-table">
                                         <tr>
                                             <th class="pa-3 text-start"><MudText Typo="Typo.caption" Style="font-weight: 800;">MÊS</MudText></th>
-                                            <th class="pa-3 text-end"><MudText Typo="Typo.caption" Style="font-weight: 800; color: #10B981;">ENTRADAS</MudText></th>
-                                            <th class="pa-3 text-end"><MudText Typo="Typo.caption" Style="font-weight: 800; color: #EF4444;">SAÍDAS</MudText></th>
-                                            <th class="pa-3 text-end"><MudText Typo="Typo.caption" Style="font-weight: 800; color: #3B82F6;">SALDO</MudText></th>
+                                            <th class="pa-3 text-end"><MudText Typo="Typo.caption" Style="font-weight: 800; color: #059669;">ENTRADAS</MudText></th>
+                                            <th class="pa-3 text-end"><MudText Typo="Typo.caption" Style="font-weight: 800; color: #DC2626;">SAÍDAS</MudText></th>
+                                            <th class="pa-3 text-end"><MudText Typo="Typo.caption" Style="font-weight: 800; color: #2563EB;">SALDO</MudText></th>
                                         </tr>
                                     </thead>
                                     <tbody>
@@ -213,11 +213,11 @@ else
 
     private double[] dataGrafico = Array.Empty<double>();
     private string[] labelsGrafico = Array.Empty<string>();
-    private ChartOptions _chartOptions = new() { ChartPalette = new[] { "#EF4444", "#F59E0B", "#3B82F6", "#8B5CF6", "#10B981" }, ShowLegend = false };
+    private ChartOptions _chartOptions = new() { ChartPalette = new[] { "#DC2626", "#D97706", "#2563EB", "#7C3AED", "#059669", "#0F766E" }, ShowLegend = false };
 
     private List<ChartSeries> seriesPrevisao = new();
     private string[] labelsPrevisao = Array.Empty<string>();
-    private ChartOptions _lineOptions = new() { ChartPalette = new[] { "#10B981", "#EF4444", "#3B82F6" }, YAxisLines = true, XAxisLines = false, InterpolationOption = InterpolationOption.NaturalSpline };
+    private ChartOptions _lineOptions = new() { ChartPalette = new[] { "#059669", "#DC2626", "#2563EB" }, YAxisLines = true, XAxisLines = false, InterpolationOption = InterpolationOption.NaturalSpline };
 
     public void Dispose() => FinanceState.OnAccountChanged -= HandleAccountChanged;
 

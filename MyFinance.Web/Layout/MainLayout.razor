@@ -31,7 +31,7 @@
 
             @if (_drawerOpen)
             {
-                <MudText Typo="Typo.h5" Style="font-weight: 700; color: white;">Pejota.io</MudText>
+                <MudText Typo="Typo.h5" Class="pejota-wordmark">Pejota<span class="pejota-wordmark-accent">.io</span></MudText>
             }
         </MudDrawerHeader>
 
@@ -87,13 +87,13 @@
     </MudDrawer>
 
 
-    <MudAppBar Elevation="1" Dense="false" Fixed="true" Color="Color.Surface" Class="px-4">
+    <MudAppBar Elevation="0" Dense="false" Fixed="true" Color="Color.Surface" Class="pejota-appbar px-3 px-sm-4">
         <MudIconButton Icon="@(_drawerOpen? Icons.Material.Filled.MenuOpen : Icons.Material.Filled.Menu)"
                        Color="Color.Inherit"
                        Edge="Edge.Start"
                        OnClick="@((e) => DrawerToggle())" />
 
-        <MudText Typo="Typo.h6" Class="ml-3 fw-bold" Style="color: #1E293B;">
+        <MudText Typo="Typo.h6" Class="ml-2 ml-sm-3" Style="color: #0F172A; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
             @PageState.Title
         </MudText>
 
@@ -111,8 +111,8 @@
         }
     </MudAppBar>
 
-    <MudMainContent Class="@($"px-4 {(_isMobile ? "mobile-content-padding" : "")}")" Style="padding-top: 85px;">
-        <MudContainer MaxWidth="MaxWidth.Large" Class="mt-4">
+    <MudMainContent Class="@($"px-3 px-sm-4 {(_isMobile ? "mobile-content-padding" : "")}")" Style="padding-top: 85px;">
+        <MudContainer MaxWidth="MaxWidth.Large" Class="pejota-main-container mt-4">
             @Body
         </MudContainer>
     </MudMainContent>
@@ -198,7 +198,7 @@
 
     private void AbrirModalNovidades()
     {
-        var options = new DialogOptions { CloseOnEscapeKey = true, MaxWidth = MaxWidth.Small, FullWidth = true };
+        var options = new DialogOptions { CloseOnEscapeKey = true, CloseButton = true, MaxWidth = MaxWidth.Small, FullWidth = true };
         DialogService.Show<NovidadesDialog>(string.Empty, options);
     }
 }
