@@ -274,8 +274,20 @@ else
 
             @if (_diaSelecionado.HasValue)
             {
-                <MudChip T="string" Color="Color.Primary" Variant="Variant.Filled" Size="Size.Small" OnClose="LimparDiaSelecionado">
+                @* Sem OnClose do MudChip: no MudBlazor 7.0.0, remover o chip da
+                   árvore durante o próprio fechamento derruba a tela (barra
+                   vermelha de erro). O chip aqui é só visual e o X é um botão
+                   comum, que chama o mesmo LimparDiaSelecionado dos outros
+                   caminhos (calendário e Limpar filtros), que funcionam. *@
+                <MudChip T="string" Color="Color.Primary" Variant="Variant.Filled" Size="Size.Small">
                     Dia @_diaSelecionado.Value.ToString("00")/@MesSelecionado.Month.ToString("00")
+                    <MudIconButton Icon="@Icons.Material.Filled.Close"
+                                   Size="Size.Small"
+                                   Color="Color.Inherit"
+                                   Class="ml-1"
+                                   Style="padding: 1px;"
+                                   OnClick="LimparDiaSelecionado"
+                                   aria-label="Limpar dia selecionado" />
                 </MudChip>
             }
 
@@ -632,7 +644,7 @@ else
         ValidarFiltroCategoria();
     }
 
-    private void LimparDiaSelecionado(MudChip<string> chip)
+    private void LimparDiaSelecionado()
     {
         _diaSelecionado = null;
         ValidarFiltroCategoria();
