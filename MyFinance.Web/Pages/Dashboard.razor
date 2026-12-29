@@ -17,7 +17,7 @@
 
         .previsao-row:hover {
             background-color: #F8FAFC !important;
-            transform: translateX(4px); 
+            transform: translateX(4px);
         }
 
     .previsao-card {
@@ -31,13 +31,58 @@
         background-color: #F1F5F9;
         border-bottom: 2px solid #E2E8F0;
     }
+
+    .dashboard-filtros .mud-input-control {
+        margin-top: 0;
+    }
 </style>
 
 <PageTitle>Dashboard - Pejota.io</PageTitle>
 
-<PageHeader Title="Dashboard" Subtitle="Visão geral de suas finanças este mês" />
+<PageHeader Title="Dashboard" Subtitle="@($"Visão geral de suas finanças em {RotuloMesLongo(_dataFiltro)}")" />
 
-@if (_carregando)
+<MudPaper Elevation="0" Class="dashboard-filtros pa-4 mb-6 border border-solid mud-border-lines-default" Style="border-radius: 16px;">
+    <MudGrid>
+        <MudItem xs="12" md="4">
+            <SeletorMes @bind-DataSelecionada="_dataFiltro" OnMudancaPeriodo="Recarregar" />
+        </MudItem>
+        <MudItem xs="12" sm="4" md="2">
+            <MudSelect T="string" Label="Tipo" Value="_tipoFiltro" ValueChanged="OnTipoChanged"
+                       Variant="Variant.Outlined" Margin="Margin.Dense" AnchorOrigin="Origin.BottomCenter">
+                <MudSelectItem Value="@("Todos")">Todos</MudSelectItem>
+                <MudSelectItem Value="@("Receitas")">Receitas</MudSelectItem>
+                <MudSelectItem Value="@("Despesas")">Despesas</MudSelectItem>
+            </MudSelect>
+        </MudItem>
+        <MudItem xs="12" sm="4" md="3">
+            <MudSelect T="string" Label="Situação" Value="_situacaoFiltro" ValueChanged="OnSituacaoChanged"
+                       Variant="Variant.Outlined" Margin="Margin.Dense" AnchorOrigin="Origin.BottomCenter">
+                <MudSelectItem Value="@("Todos")">Todos</MudSelectItem>
+                <MudSelectItem Value="@("Realizados")">Realizados (pagos)</MudSelectItem>
+                <MudSelectItem Value="@("Pendentes")">Pendentes</MudSelectItem>
+            </MudSelect>
+        </MudItem>
+        <MudItem xs="12" sm="4" md="3">
+            <MudSelect T="Guid?" Label="Categoria" Value="_categoriaFiltro" ValueChanged="OnCategoriaChanged"
+                       Variant="Variant.Outlined" Margin="Margin.Dense" AnchorOrigin="Origin.BottomCenter" Clearable="true">
+                <MudSelectItem T="Guid?" Value="@((Guid?)null)">Todas as categorias</MudSelectItem>
+                @foreach (var cat in CategoriasParaFiltro)
+                {
+                    <MudSelectItem T="Guid?" Value="@((Guid?)cat.Id)">@($"{cat.Nome} ({cat.Tipo})")</MudSelectItem>
+                }
+            </MudSelect>
+        </MudItem>
+    </MudGrid>
+    @if (TemFiltroAtivoLocal)
+    {
+        <div class="d-flex align-center flex-wrap gap-2 mt-2">
+            <MudChip T="string" Size="Size.Small" Color="Color.Warning" Variant="Variant.Outlined">Filtros ativos: os valores abaixo são do escopo filtrado</MudChip>
+            <MudButton Size="Size.Small" Variant="Variant.Text" Color="Color.Primary" OnClick="LimparFiltros">Limpar filtros</MudButton>
+        </div>
+    }
+</MudPaper>
+
+@if (_carregando && dashboard == null)
 {
     <div class="d-flex flex-column align-center justify-center mt-15">
         <MudProgressCircular Color="Color.Primary" Indeterminate="true" Size="Size.Large" />
@@ -47,7 +92,7 @@
 else if (dashboard == null)
 {
     <MudEmptyState Title="Sem dados para exibir"
-                   Message="Parece que esta conta ainda não possui movimentações este mês."
+                   Message="Parece que esta conta ainda não possui movimentações no período e filtros selecionados."
                    Icon="@Icons.Material.Filled.Insights"
                    IconColor="Color.Info" />
 }
@@ -78,7 +123,7 @@ else
             <MudPaper Elevation="0" Class="pejota-kpi-card pa-4 border border-solid mud-border-lines-default" Style="border-radius: 16px; border-left: 6px solid #2563EB !important;">
                 <div class="d-flex align-center">
                     <MudIcon Icon="@Icons.Material.Filled.AccountBalanceWallet" Color="Color.Info" Class="mr-3" />
-                    <MudText Typo="Typo.subtitle2" Style="color: #64748B; font-weight: 600;">LUCRO (MÊS)</MudText>
+                    <MudText Typo="Typo.subtitle2" Style="color: #64748B; font-weight: 600;">RESULTADO (MÊS)</MudText>
                 </div>
                 <MudText Typo="Typo.h5" Class="mt-2" Style="font-weight: 800; color: #1E293B;">@dashboard.SaldoTotal.ToString("C2")</MudText>
             </MudPaper>
@@ -88,7 +133,7 @@ else
             <MudPaper Elevation="0" Class="pejota-kpi-card pa-4 border border-solid mud-border-lines-default" Style="border-radius: 16px; border-left: 6px solid #8B5CF6 !important; background-color: #F5F3FF;">
                 <div class="d-flex align-center">
                     <MudIcon Icon="@Icons.Material.Filled.EventAvailable" Style="color: #8B5CF6;" Class="mr-3" />
-                    <MudText Typo="Typo.subtitle2" Style="color: #64748B; font-weight: 800;">LUCRO ANUAL</MudText>
+                    <MudText Typo="Typo.subtitle2" Style="color: #64748B; font-weight: 800;">RESULTADO (@dashboard.AnoReferencia)</MudText>
                 </div>
                 <MudText Typo="Typo.h5" Class="mt-2" Style="font-weight: 900; color: #6D28D9;">@dashboard.LucroPrevistoAno.ToString("C2")</MudText>
             </MudPaper>
@@ -124,7 +169,7 @@ else
                 else
                 {
                     <div class="d-flex align-center justify-center" style="height: 300px;">
-                        <MudText Style="color: #94A3B8;">Nenhuma despesa para exibir o gráfico.</MudText>
+                        <MudText Style="color: #94A3B8;">Nenhuma despesa para exibir o gráfico neste período/escopo.</MudText>
                     </div>
                 }
             </MudPaper>
@@ -133,16 +178,37 @@ else
         <MudItem xs="12" md="5">
             <MudPaper Elevation="0" Class="pa-6 border border-solid mud-border-lines-default" Style="border-radius: 16px; background-color: #F8FAFC; height: 100%;">
                 <MudText Typo="Typo.h6" Style="font-weight: 700;" Class="mb-4">Insights Financeiros</MudText>
-                <MudAlert Severity="Severity.Info" Variant="Variant.Filled" DropShadow="false" Class="mb-4 rounded-lg">Seu lucro aumentou 12% em relação ao mês passado! 🚀</MudAlert>
+
+                @if (dashboard.VariacaoResultadoPercentual.HasValue)
+                {
+                    var variacao = dashboard.VariacaoResultadoPercentual.Value;
+                    <MudAlert Severity="@(variacao >= 0 ? Severity.Success : Severity.Error)" Variant="Variant.Filled" Class="mb-4 rounded-lg">
+                        Resultado de @dashboard.SaldoTotal.ToString("C2") contra @dashboard.ResultadoMesAnterior.ToString("C2") no mês anterior (@(variacao >= 0 ? "+" : "")@variacao.ToString("0.0")%).
+                    </MudAlert>
+                }
+                else
+                {
+                    <MudAlert Severity="Severity.Info" Variant="Variant.Filled" Class="mb-4 rounded-lg">
+                        O mês anterior não teve resultado neste escopo, então não há base para comparar percentualmente. Resultado deste mês: @dashboard.SaldoTotal.ToString("C2").
+                    </MudAlert>
+                }
+
                 <div class="d-flex flex-column gap-4">
                     <div class="d-flex align-center justify-space-between">
-                        <MudText Typo="Typo.body2" Style="color: #64748B;">Análise Tributária PJ</MudText>
-                        <MudChip T="string" Size="Size.Small" Color="Color.Primary" Variant="Variant.Text">EM BREVE</MudChip>
+                        <MudText Typo="Typo.body2" Style="color: #64748B;">Pendente no mês (ainda não pago/recebido)</MudText>
+                        <MudText Typo="Typo.body2" Style="font-weight: 800; color: #1E293B;">@dashboard.TotalPendenteMes.ToString("C2")</MudText>
                     </div>
                     <MudDivider />
                     <div class="d-flex align-center justify-space-between">
-                        <MudText Typo="Typo.body2" Style="color: #64748B;">Previsão de Impostos</MudText>
-                        <MudChip T="string" Size="Size.Small" Color="Color.Default" Variant="Variant.Text">LABS</MudChip>
+                        <MudText Typo="Typo.body2" Style="color: #64748B;">Maior categoria de despesa</MudText>
+                        @if (!string.IsNullOrWhiteSpace(dashboard.MaiorCategoriaDespesa))
+                        {
+                            <MudText Typo="Typo.body2" Style="font-weight: 800; color: #1E293B;">@dashboard.MaiorCategoriaDespesa · @dashboard.MaiorCategoriaDespesaValor.ToString("C2")</MudText>
+                        }
+                        else
+                        {
+                            <MudText Typo="Typo.body2" Style="color: #94A3B8;">Nenhuma despesa no escopo</MudText>
+                        }
                     </div>
                 </div>
             </MudPaper>
@@ -150,13 +216,20 @@ else
 
         <MudItem xs="12">
             <MudPaper Elevation="0" Class="pa-4 pa-md-6 border border-solid mud-border-lines-default" Style="border-radius: 16px; overflow: hidden;">
-                <div class="d-flex align-center justify-space-between mb-6">
+                <div class="d-flex align-center justify-space-between flex-wrap gap-2 mb-6">
                     <div class="d-flex align-center">
                         <MudIcon Icon="@Icons.Material.Filled.Timeline" Color="Color.Info" Class="mr-2" />
                         <MudText Typo="Typo.h6" Style="font-weight: 700;">Previsibilidade de Caixa</MudText>
                     </div>
-                    <MudChip T="string" Size="Size.Small" Color="Color.Info" Variant="Variant.Text" Icon="@Icons.Material.Filled.CalendarMonth">PRÓXIMOS 6 MESES</MudChip>
+                    <MudChip T="string" Size="Size.Small" Color="Color.Info" Variant="Variant.Text" Icon="@Icons.Material.Filled.CalendarMonth">6 MESES A PARTIR DE @RotuloMes(_dataFiltro)</MudChip>
                 </div>
+
+                @if (dashboard.TemFiltroAtivo)
+                {
+                    <MudAlert Severity="Severity.Warning" Variant="Variant.Outlined" Class="mb-4 rounded-lg">
+                        Filtros ativos: o saldo desta grade é o saldo do escopo filtrado, não o saldo total da conta.
+                    </MudAlert>
+                }
 
                 @if (seriesPrevisao.Any(s => s.Data.Any(v => v != 0)))
                 {
@@ -184,7 +257,7 @@ else
                                         @foreach (var item in dashboard.PrevisaoProximosMeses)
                                         {
                                             <tr class="previsao-row" style="border-bottom: 1px solid #F1F5F9;">
-                                                <td class="pa-3"><MudText Typo="Typo.body2" Style="font-weight: 700; color: #475569;">@item.Mes</MudText></td>
+                                                <td class="pa-3"><MudText Typo="Typo.body2" Style="font-weight: 700; color: #475569;">@RotuloPrevisao(item)</MudText></td>
                                                 <td class="pa-3 text-end"><MudText Typo="Typo.body2" Color="Color.Success">@item.Receitas.ToString("C2")</MudText></td>
                                                 <td class="pa-3 text-end"><MudText Typo="Typo.body2" Color="Color.Error">@item.Despesas.ToString("C2")</MudText></td>
                                                 <td class="pa-3 text-end" style="background-color: #F8FAFC;"><MudText Typo="Typo.body2" Style="font-weight: 800; color: #1E293B;">@item.SaldoPrevisto.ToString("C2")</MudText></td>
@@ -199,7 +272,7 @@ else
                 else
                 {
                     <div class="d-flex align-center justify-center" style="height: 150px; border: 2px dashed #E2E8F0; border-radius: 12px;">
-                        <MudText Style="color: #94A3B8;">Ative a recorrência em seus lançamentos para ver a projeção detalhada.</MudText>
+                        <MudText Style="color: #94A3B8;">Sem movimentações neste escopo para montar a projeção. Ajuste o período ou limpe os filtros.</MudText>
                     </div>
                 }
             </MudPaper>
@@ -210,6 +283,14 @@ else
 @code {
     private DashboardDto? dashboard;
     private bool _carregando = true;
+    private bool _carregandoDados = false;
+
+    private DateTime? _dataFiltro = new DateTime(DateTime.Now.Year, DateTime.Now.Month, 1);
+    private string _tipoFiltro = "Todos";
+    private string _situacaoFiltro = "Todos";
+    private Guid? _categoriaFiltro = null;
+
+    private static readonly CultureInfo CulturaPt = new CultureInfo("pt-BR");
 
     private double[] dataGrafico = Array.Empty<double>();
     private string[] labelsGrafico = Array.Empty<string>();
@@ -218,6 +299,23 @@ else
     private List<ChartSeries> seriesPrevisao = new();
     private string[] labelsPrevisao = Array.Empty<string>();
     private ChartOptions _lineOptions = new() { ChartPalette = new[] { "#059669", "#DC2626", "#2563EB" }, YAxisLines = true, XAxisLines = false, InterpolationOption = InterpolationOption.NaturalSpline };
+
+    private bool TemFiltroAtivoLocal => _tipoFiltro != "Todos" || _situacaoFiltro != "Todos" || _categoriaFiltro.HasValue;
+
+    private IEnumerable<DashboardCategoriaFiltroDto> CategoriasParaFiltro =>
+        (dashboard?.CategoriasDisponiveis ?? new List<DashboardCategoriaFiltroDto>())
+        .Where(c => _tipoFiltro == "Todos"
+            || (_tipoFiltro == "Receitas" && c.Tipo == "Receita")
+            || (_tipoFiltro == "Despesas" && c.Tipo == "Despesa"));
+
+    private static string RotuloMes(DateTime? data) =>
+        data.HasValue ? data.Value.ToString("MMM/yyyy", CulturaPt).ToUpper().Replace(".", "") : string.Empty;
+
+    private static string RotuloMesLongo(DateTime? data) =>
+        data.HasValue ? data.Value.ToString("MMMM 'de' yyyy", CulturaPt) : string.Empty;
+
+    private static string RotuloPrevisao(DashboardPrevisaoDto item) =>
+        item.Data != default ? RotuloMes(item.Data) : item.Mes;
 
     public void Dispose() => FinanceState.OnAccountChanged -= HandleAccountChanged;
 
@@ -233,23 +331,76 @@ else
         await InvokeAsync(async () => { await CarregarDadosDashboard(); StateHasChanged(); });
     }
 
+    private async Task Recarregar()
+    {
+        await CarregarDadosDashboard();
+        StateHasChanged();
+    }
+
+    private async Task OnTipoChanged(string tipo)
+    {
+        _tipoFiltro = tipo;
+
+        // Categoria de outro tipo não faz sentido com o novo filtro de tipo
+        if (_categoriaFiltro.HasValue && dashboard != null)
+        {
+            var cat = dashboard.CategoriasDisponiveis.FirstOrDefault(c => c.Id == _categoriaFiltro.Value);
+            if (cat != null && ((tipo == "Receitas" && cat.Tipo != "Receita") || (tipo == "Despesas" && cat.Tipo != "Despesa")))
+            {
+                _categoriaFiltro = null;
+            }
+        }
+
+        await Recarregar();
+    }
+
+    private async Task OnSituacaoChanged(string situacao)
+    {
+        _situacaoFiltro = situacao;
+        await Recarregar();
+    }
+
+    private async Task OnCategoriaChanged(Guid? categoriaId)
+    {
+        _categoriaFiltro = categoriaId;
+        await Recarregar();
+    }
+
+    private async Task LimparFiltros()
+    {
+        _tipoFiltro = "Todos";
+        _situacaoFiltro = "Todos";
+        _categoriaFiltro = null;
+        await Recarregar();
+    }
+
+    private string MontarAssinatura(Guid contaId)
+    {
+        var ano = _dataFiltro?.Year ?? DateTime.Now.Year;
+        var mes = _dataFiltro?.Month ?? DateTime.Now.Month;
+        return string.Join("|", contaId.ToString("N"), ano, mes, _tipoFiltro, _situacaoFiltro, _categoriaFiltro?.ToString("N") ?? string.Empty);
+    }
+
+    private string MontarUrl(Guid contaId)
+    {
+        var ano = _dataFiltro?.Year ?? DateTime.Now.Year;
+        var mes = _dataFiltro?.Month ?? DateTime.Now.Month;
+        var url = $"api/Dashboard/{contaId}?mes={mes}&ano={ano}&tipo={Uri.EscapeDataString(_tipoFiltro)}&situacao={Uri.EscapeDataString(_situacaoFiltro)}";
+        if (_categoriaFiltro.HasValue)
+        {
+            url += $"&categoriaId={_categoriaFiltro.Value}";
+        }
+        return url;
+    }
+
     public async Task CarregarDadosDashboard()
     {
+        if (_carregandoDados) return;
+        _carregandoDados = true;
+
         try
         {
             _carregando = true;
-
-            if (LocalDb.CacheDashboard != null && LocalDb.CacheDashboard.Any())
-            {
-                var cache = LocalDb.CacheDashboard.FirstOrDefault();
-                if (cache != null)
-                {
-                    dashboard = cache;
-                    MapearGraficos();
-                    _carregando = false;
-                    await InvokeAsync(StateHasChanged);
-                }
-            }
 
             if (FinanceState.SelectedAccountId == null)
             {
@@ -264,15 +415,45 @@ else
             Guid? idParaBuscar = FinanceState.SelectedAccountId;
             if (idParaBuscar != null)
             {
-                var dadosApi = await Http.GetFromJsonAsync<DashboardDto>($"api/Dashboard/{idParaBuscar}");
+                var assinaturaEsperada = MontarAssinatura(idParaBuscar.Value);
+
+                // Cache local só vale para exatamente o mesmo pedido
+                // (conta, mês, ano e filtros). Qualquer diferença ignora o cache.
+                if (LocalDb.CacheDashboard != null && LocalDb.CacheDashboard.Any())
+                {
+                    var cache = LocalDb.CacheDashboard.FirstOrDefault(c => c.Assinatura == assinaturaEsperada);
+                    if (cache != null)
+                    {
+                        dashboard = cache;
+                        MapearGraficos();
+                        _carregando = false;
+                        await InvokeAsync(StateHasChanged);
+                    }
+                }
+
+                var dadosApi = await Http.GetFromJsonAsync<DashboardDto>(MontarUrl(idParaBuscar.Value));
                 if (dadosApi != null)
                 {
-                    dashboard = dadosApi;
-                    MapearGraficos();
+                    // Categoria que não existe no escopo da nova conta é descartada
+                    if (_categoriaFiltro.HasValue && dadosApi.CategoriasDisponiveis.All(c => c.Id != _categoriaFiltro.Value))
+                    {
+                        _categoriaFiltro = null;
+                        dadosApi = await Http.GetFromJsonAsync<DashboardDto>(MontarUrl(idParaBuscar.Value));
+                    }
 
-                    LocalDb.CacheDashboard.Clear();
-                    LocalDb.CacheDashboard.Add(dashboard);
-                    await LocalDb.SaveChanges();
+                    if (dadosApi != null)
+                    {
+                        dashboard = dadosApi;
+                        MapearGraficos();
+
+                        dashboard.Id = string.IsNullOrEmpty(dashboard.Assinatura) ? "dashboard_atual" : dashboard.Assinatura;
+                        if (LocalDb.CacheDashboard != null)
+                        {
+                            LocalDb.CacheDashboard.Clear();
+                            LocalDb.CacheDashboard.Add(dashboard);
+                            await LocalDb.SaveChanges();
+                        }
+                    }
                 }
             }
         }
@@ -283,6 +464,7 @@ else
         finally
         {
             _carregando = false;
+            _carregandoDados = false;
             await InvokeAsync(StateHasChanged);
         }
     }
@@ -294,21 +476,9 @@ else
         dataGrafico = dashboard.DespesasPorCategoria.Select(x => (double)x.Valor).ToArray();
         labelsGrafico = dashboard.DespesasPorCategoria.Select(x => x.Categoria).ToArray();
 
-
         if (dashboard.PrevisaoProximosMeses != null)
         {
-            var culturaPt = new CultureInfo("pt-BR");
-
-            foreach (var item in dashboard.PrevisaoProximosMeses)
-            {
-                string[] formats = { "MMM", "MMM.", "MMMM" };
-                if (DateTime.TryParseExact(item.Mes.TrimEnd('.'), formats, CultureInfo.InvariantCulture, DateTimeStyles.None, out var dt))
-                {
-                    item.Mes = dt.ToString("MMM", culturaPt).ToUpper().Replace(".", "");
-                }
-            }
-
-            labelsPrevisao = dashboard.PrevisaoProximosMeses.Select(x => x.Mes).ToArray();
+            labelsPrevisao = dashboard.PrevisaoProximosMeses.Select(RotuloPrevisao).ToArray();
             seriesPrevisao = new List<ChartSeries>
             {
                 new ChartSeries { Name = "Receitas", Data = dashboard.PrevisaoProximosMeses.Select(x => (double)x.Receitas).ToArray() },
