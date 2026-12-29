@@ -195,24 +195,8 @@ code {
     opacity: 1 !important;
 }
 
-/* Garante que a modal não fique "presa" no topo e permita scroll no mobile */
-.mud-dialog-container {
-    align-items: flex-start !important; /* Começa do topo no mobile */
-    padding-top: 10px;
-    padding-bottom: 10px;
-}
-
-@media (min-width: 600px) {
-    .mud-dialog-container {
-        align-items: center !important; /* Volta ao centro no Desktop */
-    }
-}
-
-/* Força o scrollbar a aparecer se o conteúdo for grande */
-.mud-dialog-content {
-    max-height: 70vh; /* Limita a altura para sobrar espaço para os botões */
-    overflow-y: auto;
-}
+/* Modais: posicionamento e rolagem definidos numa regra única, na seção
+   "Modais" da fundação Pejota.io mais abaixo neste arquivo. */
 
 /* Quando a tela for de celular/tablet (menor que 768px) */
 @media (max-width: 768px) {
@@ -368,7 +352,9 @@ a,
 
 /* Autenticação */
 .pejota-auth-shell {
+    width: 100%;
     min-height: 100dvh;
+    box-sizing: border-box;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -436,8 +422,11 @@ a,
     white-space: nowrap;
 }
 
-/* Modais: largura/altura seguras e ações sempre alcançáveis */
+/* Modais: centradas na tela em qualquer largura, com largura/altura
+   seguras, rolagem interna do conteúdo e ações sempre alcançáveis */
 .mud-dialog-container {
+    align-items: center !important;
+    justify-content: center;
     padding: 16px;
 }
 
@@ -479,7 +468,6 @@ a,
 
 @media (max-width: 599.98px) {
     .mud-dialog-container {
-        align-items: flex-end !important;
         padding: 10px;
     }
 
