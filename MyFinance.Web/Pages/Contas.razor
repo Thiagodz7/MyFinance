@@ -148,7 +148,7 @@ else
     private async Task AbrirDialog(ContaDto? conta = null)
     {
         var parameters = new DialogParameters { { "ContaEditar", conta } };
-        var options = new DialogOptions { CloseOnEscapeKey = true, MaxWidth = MaxWidth.Small, FullWidth = true };
+        var options = new DialogOptions { CloseOnEscapeKey = true, CloseButton = true, MaxWidth = MaxWidth.Small, FullWidth = true };
         var dialog = await DialogService.ShowAsync<ContaDialog>(conta == null ? "Nova Conta" : "Editar Conta", parameters, options);
         var result = await dialog.Result;
 

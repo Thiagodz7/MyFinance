@@ -11,13 +11,13 @@
 
 <PageTitle>Criar Conta - Pejota.io</PageTitle>
 
-<MudContainer MaxWidth="MaxWidth.Small" Class="d-flex align-center justify-center mud-width-full" Style="height: 100vh;">
-    <MudPaper Elevation="3" Class="pa-8" Width="100%" MaxWidth="400px" Style="border-radius: 16px;">
+<MudContainer MaxWidth="MaxWidth.Small" Class="pejota-auth-container">
+    <MudPaper Elevation="3" Class="pejota-auth-card pa-6 pa-sm-8">
 
         <MudStack Spacing="1" AlignItems="AlignItems.Center" Class="mb-8">
             <MudImage Src="icon-192.png" Alt="Pejota.io Logo" Width="64" Height="64" Class="mb-2 rounded-lg" />
-            <MudText Typo="Typo.h5" Style="font-weight: 800; color: #1E293B;">
-                Comece no Pejota<span style="color: #3B82F6;">.io</span>
+            <MudText Typo="Typo.h5" Class="pejota-auth-title">
+                Comece no Pejota<span class="pejota-wordmark-accent">.io</span>
             </MudText>
             <MudText Typo="Typo.body2" Style="color: #64748B;" Align="Align.Center">
                 A gestão financeira inteligente para o profissional PJ e Pessoa Física.
@@ -53,7 +53,6 @@
                           Class="mb-6" />
 
             <MudButton Variant="Variant.Filled" Color="Color.Primary" Size="Size.Large" FullWidth="true"
-                       Style="border-radius: 8px; font-weight: 600; letter-spacing: 0.5px;"
                        OnClick="FazerRegistro" Disabled="@(_processando)">
                 @if (_processando)
                 {

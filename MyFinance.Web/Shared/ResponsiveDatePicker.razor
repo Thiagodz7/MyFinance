@@ -1,5 +1,6 @@
 ﻿@using MudBlazor
 
+<div class="pejota-date-field">
 @* --- VERSÃO PC: Calendário elegante do MudBlazor --- *@
 <MudHidden Breakpoint="Breakpoint.SmAndDown">
     <MudDatePicker Label="@Label"
@@ -10,7 +11,8 @@
                    DateFormat="@DateFormat"
                    Variant="@Variant"
                    Margin="@Margin"
-                   Color="@Color" />
+                   Color="@Color"
+                   Class="w-100" />
 </MudHidden>
 
 @* --- VERSÃO MOBILE: Seletor Nativo do Android/iOS --- *@
@@ -22,8 +24,10 @@
                   InputType="@(IsMonthPicker ? InputType.Month : InputType.Date)"
                   Variant="@Variant"
                   Margin="@Margin"
-                  Format="@(IsMonthPicker ? "yyyy-MM" : "yyyy-MM-dd")" />
+                  Format="@(IsMonthPicker ? "yyyy-MM" : "yyyy-MM-dd")"
+                  Class="w-100" />
 </MudHidden>
+</div>
 
 @code {
     // Two-way binding padrão do Blazor (@bind-Date)

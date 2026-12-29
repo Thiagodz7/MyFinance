@@ -125,7 +125,7 @@ code {
     display: flex;
     justify-content: space-around;
     align-items: center;
-    /* Suporte para telas de iPhone sem botão home */
+    /* Suporte para telas de iPhone sem botÃ£o home */
     padding-bottom: env(safe-area-inset-bottom);
     z-index: 2000;
 }
@@ -136,13 +136,13 @@ code {
     align-items: center;
     justify-content: center;
     padding: 10px 0;
-    color: #94A3B8; /* Mesma cor dos ícones inativos do seu tema */
+    color: #94A3B8; /* Mesma cor dos Ã­cones inativos do seu tema */
     text-decoration: none;
     flex: 1;
     transition: color 0.2s;
 }
 
-    /* Cor quando o usuário estiver na tela correspondente */
+    /* Cor quando o usuÃ¡rio estiver na tela correspondente */
     .bottom-nav-item.active,
     .bottom-nav-item:focus {
         color: #10B981; /* Verde Esmeralda do seu tema */
@@ -154,7 +154,7 @@ code {
         font-weight: 600;
     }
 
-/* Respiro extra para o conteúdo não ficar escondido atrás da barra no celular */
+/* Respiro extra para o conteÃºdo nÃ£o ficar escondido atrÃ¡s da barra no celular */
 .mobile-content-padding {
     padding-bottom: 90px !important;
 }
@@ -169,7 +169,7 @@ code {
     border-radius: 4px;
 }
 
-/* Garante que o seletor seja visível dentro do menu lateral escuro */
+/* Garante que o seletor seja visÃ­vel dentro do menu lateral escuro */
 .mud-drawer .seletor-conta-btn {
     color: #FFFFFF !important; /* Branco puro */
     opacity: 0.9;
@@ -185,19 +185,19 @@ code {
     color: rgba(255, 255, 255, 0.45) !important; /* Aumentamos para 45% de brilho */
 }
 
-    /* Garante que o ícone também apareça */
+    /* Garante que o Ã­cone tambÃ©m apareÃ§a */
     .mud-drawer .mud-nav-link.disabled .mud-nav-link-icon {
         color: rgba(255, 255, 255, 0.4) !important;
     }
 
-/* Remove aquele efeito de "transparência fantasma" do MudBlazor v7 */
+/* Remove aquele efeito de "transparÃªncia fantasma" do MudBlazor v7 */
 .mud-drawer .mud-nav-link.mud-ripple.disabled {
     opacity: 1 !important;
 }
 
-/* Garante que a modal não fique "presa" no topo e permita scroll no mobile */
+/* Garante que a modal nÃ£o fique "presa" no topo e permita scroll no mobile */
 .mud-dialog-container {
-    align-items: flex-start !important; /* Começa do topo no mobile */
+    align-items: flex-start !important; /* ComeÃ§a do topo no mobile */
     padding-top: 10px;
     padding-bottom: 10px;
 }
@@ -208,16 +208,16 @@ code {
     }
 }
 
-/* Força o scrollbar a aparecer se o conteúdo for grande */
+/* ForÃ§a o scrollbar a aparecer se o conteÃºdo for grande */
 .mud-dialog-content {
-    max-height: 70vh; /* Limita a altura para sobrar espaço para os botões */
+    max-height: 70vh; /* Limita a altura para sobrar espaÃ§o para os botÃµes */
     overflow-y: auto;
 }
 
 /* Quando a tela for de celular/tablet (menor que 768px) */
 @media (max-width: 768px) {
     .mud-snackbar-location-bottom-right {
-        /* Anula a posição original da parte de baixo */
+        /* Anula a posiÃ§Ã£o original da parte de baixo */
         bottom: auto !important;
         /* Joga para o topo com uma margem de respiro */
         top: 24px !important;
@@ -225,8 +225,333 @@ code {
         left: 50% !important;
         right: auto !important;
         transform: translateX(-50%) !important;
-        /* Garante que ocupe um bom espaço na tela pequena */
+        /* Garante que ocupe um bom espaÃ§o na tela pequena */
         width: 90% !important;
         max-width: 400px !important;
+    }
+}
+/* ============================================================
+   Pejota.io â€” fundaÃ§Ã£o visual e responsividade (PR 1)
+   Tokens compartilhados com MyFinanceTheme.cs. Sem biblioteca nova.
+   ============================================================ */
+:root {
+    --pejota-navy: #0f172a;
+    --pejota-navy-deep: #0b1220;
+    --pejota-emerald: #059669;
+    --pejota-emerald-soft: #ecfdf5;
+    --pejota-blue: #2563eb;
+    --pejota-blue-soft: #eff6ff;
+    --pejota-red: #dc2626;
+    --pejota-ink: #0f172a;
+    --pejota-muted: #64748b;
+    --pejota-border: #e2e8f0;
+    --pejota-surface: #ffffff;
+    --pejota-background: #eef2f7;
+    --pejota-radius: 12px;
+    --pejota-radius-lg: 16px;
+    --pejota-shadow-sm: 0 1px 2px rgba(15, 23, 42, .05), 0 1px 3px rgba(15, 23, 42, .04);
+    --pejota-shadow-md: 0 12px 32px -12px rgba(15, 23, 42, .22);
+}
+
+html,
+body {
+    font-family: Inter, "Helvetica Neue", Helvetica, Arial, sans-serif;
+    background-color: var(--pejota-background);
+    color: var(--pejota-ink);
+}
+
+body {
+    overflow-x: hidden;
+}
+
+a,
+.btn-link {
+    color: var(--pejota-blue);
+}
+
+::selection {
+    background: rgba(5, 150, 105, .22);
+}
+
+/* Shell */
+.mud-drawer {
+    background: linear-gradient(180deg, var(--pejota-navy) 0%, var(--pejota-navy-deep) 100%) !important;
+}
+
+.mud-drawer .mud-nav-link {
+    border-radius: 10px;
+    margin: 2px 10px;
+    min-height: 44px;
+    font-weight: 500;
+}
+
+.mud-drawer .mud-nav-link.active {
+    background-color: rgba(5, 150, 105, .18) !important;
+    color: #ffffff !important;
+}
+
+.mud-drawer .mud-nav-link.active .mud-nav-link-icon {
+    color: #34d399 !important;
+}
+
+.pejota-wordmark {
+    font-weight: 800;
+    letter-spacing: -.02em;
+    color: #ffffff;
+    white-space: nowrap;
+}
+
+.pejota-wordmark-accent {
+    color: #34d399;
+}
+
+.pejota-appbar {
+    border-bottom: 1px solid var(--pejota-border);
+    box-shadow: var(--pejota-shadow-sm) !important;
+}
+
+.pejota-main-container {
+    width: 100%;
+    min-width: 0;
+}
+
+/* SuperfÃ­cies, botÃµes e campos */
+.mud-paper {
+    border-radius: var(--pejota-radius-lg);
+}
+
+.mud-button {
+    border-radius: 10px;
+    font-weight: 600;
+    min-height: 40px;
+}
+
+.mud-button-filled {
+    box-shadow: var(--pejota-shadow-sm);
+}
+
+.mud-input-outlined .mud-input-outlined-border {
+    border-radius: var(--pejota-radius);
+}
+
+.mud-input-control {
+    min-width: 0;
+}
+
+.mud-chip {
+    font-weight: 600;
+}
+
+.pejota-kpi-card {
+    height: 100%;
+    box-shadow: var(--pejota-shadow-sm);
+}
+
+.pejota-empty-state {
+    width: 100%;
+    max-width: 560px;
+    margin-inline: auto;
+    padding: 40px 20px;
+    text-align: center;
+}
+
+.pejota-empty-state-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 88px;
+    height: 88px;
+    border-radius: 999px;
+    background: linear-gradient(145deg, var(--pejota-blue-soft), var(--pejota-emerald-soft));
+    margin-bottom: 16px;
+}
+
+/* AutenticaÃ§Ã£o */
+.pejota-auth-shell {
+    min-height: 100dvh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px 14px;
+    background:
+        radial-gradient(720px 420px at 15% -10%, rgba(37, 99, 235, .28), transparent 60%),
+        radial-gradient(680px 420px at 90% 110%, rgba(5, 150, 105, .26), transparent 60%),
+        linear-gradient(160deg, var(--pejota-navy-deep), var(--pejota-navy) 55%, #123524);
+}
+
+.pejota-auth-container {
+    width: 100%;
+    max-width: 440px;
+    padding: 0;
+}
+
+.pejota-auth-card {
+    width: 100%;
+    border-radius: 20px !important;
+    box-shadow: var(--pejota-shadow-md) !important;
+}
+
+.pejota-auth-title {
+    font-weight: 800;
+    letter-spacing: -.02em;
+    color: var(--pejota-ink);
+    text-align: center;
+}
+
+.pejota-auth-title .pejota-wordmark-accent {
+    color: var(--pejota-emerald);
+}
+
+/* Data e seletor de mÃªs: nunca espremer o input nativo */
+.pejota-date-field,
+.pejota-date-field .mud-input-control,
+.pejota-date-field input {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+}
+
+.pejota-month-selector {
+    width: 100%;
+    max-width: 340px;
+    min-width: 0;
+}
+
+.pejota-month-selector > .flex-grow-1 {
+    min-width: 0;
+}
+
+/* Tabelas e grades com rolagem interna, sem empurrar a pÃ¡gina */
+.mud-table-container {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+}
+
+.previsao-card {
+    -webkit-overflow-scrolling: touch;
+}
+
+.previsao-table th,
+.previsao-table td {
+    white-space: nowrap;
+}
+
+/* Modais: largura/altura seguras e aÃ§Ãµes sempre alcanÃ§Ã¡veis */
+.mud-dialog-container {
+    padding: 16px;
+}
+
+.mud-dialog {
+    width: min(100%, calc(100vw - 32px));
+    max-height: calc(100dvh - 32px);
+    border-radius: var(--pejota-radius-lg) !important;
+    overflow: hidden;
+}
+
+.mud-dialog-title {
+    padding: 20px 24px 8px;
+}
+
+.mud-dialog-content {
+    max-height: none;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    padding: 12px 24px 20px;
+}
+
+.mud-dialog-actions {
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 14px 20px calc(14px + env(safe-area-inset-bottom));
+    border-top: 1px solid var(--pejota-border);
+    background: var(--pejota-surface);
+}
+
+.bottom-nav-bar {
+    border-top: 1px solid var(--pejota-border);
+    box-shadow: 0 -8px 24px rgba(15, 23, 42, .08);
+}
+
+.bottom-nav-item.active,
+.bottom-nav-item:focus {
+    color: var(--pejota-emerald);
+}
+
+@media (max-width: 599.98px) {
+    .mud-dialog-container {
+        align-items: flex-end !important;
+        padding: 10px;
+    }
+
+    .mud-dialog {
+        width: calc(100vw - 20px);
+        max-height: calc(100dvh - 20px);
+        border-radius: 18px !important;
+    }
+
+    .mud-dialog-title {
+        padding: 18px 18px 4px;
+    }
+
+    .mud-dialog-content {
+        padding: 10px 18px 16px;
+    }
+
+    .mud-dialog-actions {
+        padding-inline: 14px;
+    }
+
+    .mud-dialog-actions .mud-button {
+        flex: 1 1 130px;
+        min-height: 44px;
+    }
+
+    /* 16px evita zoom automÃ¡tico do iOS e mantÃ©m o alvo tocÃ¡vel */
+    .mud-input input,
+    .mud-input textarea,
+    .mud-input select {
+        font-size: 16px;
+    }
+
+    .mud-input-control .mud-input {
+        min-height: 44px;
+    }
+
+    input[type="date"],
+    input[type="month"] {
+        min-width: 0 !important;
+        width: 100% !important;
+    }
+
+    .pejota-month-selector {
+        max-width: none;
+    }
+
+    .pejota-empty-state {
+        padding: 28px 12px;
+    }
+
+    .previsao-table th,
+    .previsao-table td {
+        padding: 10px 8px !important;
+        font-size: .8125rem;
+    }
+
+    /* Resumo do extrato vira grade 2 colunas em vez de flex espremido */
+    .extrato-resumo {
+        display: grid !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px 16px !important;
+    }
+
+    .extrato-resumo > div {
+        min-width: 0 !important;
+        border-right: none !important;
+        padding-right: 0 !important;
+        text-align: start !important;
+    }
+
+    .extrato-resumo > div:first-child {
+        grid-column: 1 / -1;
     }
 }

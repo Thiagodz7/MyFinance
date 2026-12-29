@@ -76,6 +76,8 @@ namespace MyFinance.Application.Handlers
             previsoes.Add(new DashboardPrevisaoDto
             {
                 Mes = CultureInfo.CurrentCulture.DateTimeFormat.GetAbbreviatedMonthName(mesAtual).ToUpper(),
+                Receitas = receitas,
+                Despesas = Math.Abs(despesas),
                 SaldoPrevisto = saldoAcumuladoReal
             });
 

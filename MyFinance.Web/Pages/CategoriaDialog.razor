@@ -4,9 +4,10 @@
 
 <MudDialog>
     <DialogContent>
-        <MudTextField @bind-Value="Nome" Label="Nome" />
+        <MudStack Spacing="3">
+        <MudTextField @bind-Value="Nome" Label="Nome" Variant="Variant.Outlined" Margin="Margin.Dense" Class="w-100" />
 
-        <MudSelect T="int" Label="Tipo" @bind-Value="TipoSelecionado" AnchorOrigin="Origin.BottomCenter">
+        <MudSelect T="int" Label="Tipo" @bind-Value="TipoSelecionado" AnchorOrigin="Origin.BottomCenter" Variant="Variant.Outlined" Margin="Margin.Dense" Class="w-100">
             @* A opção de Receita *@
             <MudSelectItem Value="0">
                 <div class="d-flex align-center">
@@ -23,6 +24,7 @@
                 </div>
             </MudSelectItem>
         </MudSelect>
+        </MudStack>
     </DialogContent>
     <DialogActions>
         <MudButton OnClick="Cancel" Disabled="_processando">Cancelar</MudButton>
