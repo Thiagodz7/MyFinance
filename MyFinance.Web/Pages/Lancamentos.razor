@@ -90,46 +90,48 @@ else
     <MudGrid Class="mb-6">
         <MudItem xs="12" md="7">
             <MudPaper Class="extrato-resumo pa-4" Elevation="0" Style="border: 1px solid #E2E8F0; border-radius: 12px; background-color: #F8FAFC;">
-                @* Grade do próprio MudBlazor: no celular a conta ocupa a linha toda e os
-                   quatro saldos formam 2x2; do md em diante volta a linha única. *@
+                @* Grade do próprio MudBlazor: a conta ocupa a linha toda e os quatro
+                   saldos formam 2x2 até o xl; só no xl (1920px+) volta a linha única,
+                   porque o resumo divide a linha com o calendário (md=7 + md=5) e nas
+                   larguras intermediárias os blocos colidiam. *@
                 <MudGrid Spacing="3" Class="align-center">
-                    <MudItem xs="12" md="4">
+                    <MudItem xs="12" sm="12" md="12" lg="12" xl="3">
                         <MudText Typo="Typo.caption" Style="color: #94A3B8; font-weight: 700; text-transform: uppercase;">Conta Selecionada</MudText>
                         <MudText Typo="Typo.h6" Style="color: #1E293B; font-weight: 800; line-height: 1.2;">@extrato.NomeConta</MudText>
                         <MudText Typo="Typo.caption" Style="color: #64748B;">@extrato.Banco</MudText>
                     </MudItem>
 
-                    <MudItem xs="6" md="2">
+                    <MudItem xs="6" sm="6" md="6" lg="6" xl="2">
                         <div class="text-end extrato-valor" style="border-right: 1px solid #E2E8F0; padding-right: 16px;">
                             <MudText Typo="Typo.caption" Style="color: #64748B; font-weight: 700; text-transform: uppercase;">Saldo Anterior</MudText>
-                            <MudText Typo="Typo.subtitle1" Color="@(extrato.SaldoAnterior >= 0 ? Color.Success : Color.Error)" Style="font-weight: 700;">
+                            <MudText Typo="Typo.subtitle1" Color="@(extrato.SaldoAnterior >= 0 ? Color.Success : Color.Error)" Style="font-weight: 700; white-space: nowrap;">
                                 @extrato.SaldoAnterior.ToString("C2")
                             </MudText>
                         </div>
                     </MudItem>
 
-                    <MudItem xs="6" md="2">
+                    <MudItem xs="6" sm="6" md="6" lg="6" xl="2">
                         <div class="text-end extrato-valor" style="border-right: 1px solid #E2E8F0; padding-right: 16px;">
                             <MudText Typo="Typo.caption" Style="color: #64748B; font-weight: 700; text-transform: uppercase;">Resultado do Mês</MudText>
-                            <MudText Typo="Typo.subtitle1" Color="@(extrato.LucroDoMes >= 0 ? Color.Success : Color.Error)" Style="font-weight: 700;">
+                            <MudText Typo="Typo.subtitle1" Color="@(extrato.LucroDoMes >= 0 ? Color.Success : Color.Error)" Style="font-weight: 700; white-space: nowrap;">
                                 @(extrato.LucroDoMes > 0 ? "+" : "")@extrato.LucroDoMes.ToString("C2")
                             </MudText>
                         </div>
                     </MudItem>
 
-                    <MudItem xs="6" md="2">
+                    <MudItem xs="6" sm="6" md="6" lg="6" xl="3">
                         <div class="text-end extrato-valor" style="border-right: 1px solid #E2E8F0; padding-right: 16px;">
                             <MudText Typo="Typo.caption" Style="color: #0F172A; font-weight: 800; text-transform: uppercase;" title="Soma apenas dos lançamentos já pagos/recebidos">Saldo Atual (Real)</MudText>
-                            <MudText Typo="Typo.h5" Color="@(extrato.SaldoReal >= 0 ? Color.Success : Color.Error)" Style="font-weight: 900;">
+                            <MudText Typo="Typo.h5" Color="@(extrato.SaldoReal >= 0 ? Color.Success : Color.Error)" Style="font-weight: 900; white-space: nowrap;">
                                 @extrato.SaldoReal.ToString("C2")
                             </MudText>
                         </div>
                     </MudItem>
 
-                    <MudItem xs="6" md="2">
+                    <MudItem xs="6" sm="6" md="6" lg="6" xl="2">
                         <div class="text-end extrato-valor">
                             <MudText Typo="Typo.caption" Style="color: #64748B; font-weight: 800; text-transform: uppercase;" title="Saldo no fim do mês contando os pendentes">Saldo Final (Previsto)</MudText>
-                            <MudText Typo="Typo.h6" Color="@(extrato.SaldoAtual >= 0 ? Color.Success : Color.Error)" Style="font-weight: 700; opacity: 0.7;">
+                            <MudText Typo="Typo.h6" Color="@(extrato.SaldoAtual >= 0 ? Color.Success : Color.Error)" Style="font-weight: 700; opacity: 0.7; white-space: nowrap;">
                                 @extrato.SaldoAtual.ToString("C2")
                             </MudText>
                         </div>
