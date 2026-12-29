@@ -6,7 +6,9 @@
 <MudPopoverProvider />
 <MudSnackbarProvider />
 
-<MudLayout Class="pejota-auth-shell">
-    @* Aqui renderiza a página de Login *@
-    @Body
+<MudLayout>
+    @* Wrapper próprio: é ele quem centraliza o card de login/cadastro na tela *@
+    <div class="pejota-auth-shell">
+        @Body
+    </div>
 </MudLayout>
