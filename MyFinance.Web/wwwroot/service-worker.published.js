@@ -12,6 +12,20 @@ async function onInstall(event) {
     const assetsRequests = self.assetsManifest.assets
         .map(asset => new Request(asset.url, { integrity: asset.hash, cache: 'no-cache' }));
     await caches.open(cacheName).then(cache => cache.addAll(assetsRequests));
+    // Não espera todas as abas/app instalados fecharem: a versão nova do
+    // service worker assume assim que termina de baixar os assets, para o
+    // usuário não ficar preso em CSS/JS velhos depois de um deploy.
+    await self.skipWaiting();
+}
+
+async function onActivate(event) {
+    // Apaga os caches das versões anteriores (eles nunca eram limpos) e
+    // assume o controle das páginas abertas na hora, sem precisar reabrir o app.
+    const cacheKeys = await caches.keys();
+    await Promise.all(cacheKeys
+        .filter(key => key.startsWith(cacheNamePrefix) && key !== cacheName)
+        .map(key => caches.delete(key)));
+    await self.clients.claim();
 }
 
 async function onFetch(event) {

@@ -4,11 +4,23 @@
     <TargetFramework>net9.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
+    <!-- Sem esta propriedade o publish não gera o service-worker-assets.js nem
+         substitui o service-worker.js pelo service-worker.published.js: o PWA
+         ficava sem service worker funcional e o navegador segurava os assets
+         velhos no cache HTTP até uma limpeza manual. -->
+    <ServiceWorkerAssetsManifest>service-worker-assets.js</ServiceWorkerAssetsManifest>
   </PropertyGroup>
 
   <ItemGroup>
     <Content Remove="wwwroot\favicon2.png" />
     <Content Remove="wwwroot\icon2-192.png" />
+  </ItemGroup>
+
+  <!-- Item do template PWA que faltava: é ele que faz o publish usar o
+       service-worker.published.js como service-worker.js e gerar o manifesto
+       de assets com hashes (a troca de versão do cache a cada deploy). -->
+  <ItemGroup>
+    <ServiceWorker Include="wwwroot\service-worker.js" PublishedContent="wwwroot\service-worker.published.js" />
   </ItemGroup>
 
   <ItemGroup>

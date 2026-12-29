@@ -1,3 +1,4 @@
+using System.Globalization;
 using MyFinance.Web.DTOs;
 
 namespace MyFinance.Web.Services
@@ -27,6 +28,10 @@ namespace MyFinance.Web.Services
         public bool TemMovimento =>
             ReceitasRealizadas != 0 || ReceitasPendentes != 0 ||
             DespesasRealizadas != 0 || DespesasPendentes != 0;
+
+        /// <summary>Resultado líquido do dia (receitas menos despesas, realizadas e pendentes).</summary>
+        public decimal SaldoLiquido =>
+            ReceitasRealizadas + ReceitasPendentes - DespesasRealizadas - DespesasPendentes;
     }
 
     public enum OrdenacaoLancamento
@@ -47,6 +52,31 @@ namespace MyFinance.Web.Services
     /// </summary>
     public static class ExtratoCalculos
     {
+        private static readonly CultureInfo CulturaPtBr = new("pt-BR");
+
+        /// <summary>
+        /// Formata um valor monetário de forma compacta para caber na casinha do
+        /// calendário no celular: sem centavos e, a partir de mil, abreviado em
+        /// pt-BR (ex.: 950 → "950", 1538 → "1,5k", 1500000 → "1,5 mi").
+        /// O sinal é preservado; o chamador adiciona "+" quando fizer sentido.
+        /// </summary>
+        public static string FormatarCompacto(decimal valor)
+        {
+            var absoluto = Math.Abs(valor);
+
+            if (absoluto < 999.5m)
+                return valor.ToString("0", CulturaPtBr);
+
+            if (absoluto < 999_500m)
+            {
+                var milhares = Math.Round(valor / 1000m, 1);
+                return milhares.ToString("0.#", CulturaPtBr) + "k";
+            }
+
+            var milhoes = Math.Round(valor / 1_000_000m, 1);
+            return milhoes.ToString("0.#", CulturaPtBr) + " mi";
+        }
+
         public static ResumoRealizadoPendente CalcularResumo(IEnumerable<LancamentoDto> itens)
         {
             var resumo = new ResumoRealizadoPendente();
@@ -111,8 +141,8 @@ namespace MyFinance.Web.Services
             {
                 var termo = busca.Trim();
                 resultado = resultado.Where(l =>
-                    l.Descricao.Contains(termo, StringComparison.OrdinalIgnoreCase) ||
-                    l.Categoria.Contains(termo, StringComparison.OrdinalIgnoreCase));
+                    (l.Descricao ?? string.Empty).Contains(termo, StringComparison.OrdinalIgnoreCase) ||
+                    (l.Categoria ?? string.Empty).Contains(termo, StringComparison.OrdinalIgnoreCase));
             }
 
             if (tipo == "Receitas")
