@@ -16,12 +16,34 @@
             ActionText="Nova Conta"
             OnActionClick="@(() => AbrirDialog())">
     <FiltrosExtras>
-        <MudCheckBox T="bool"
-                     Value="@_mostrarInativos"
-                     ValueChanged="@((bool v) => AlternarFiltro(v))"
-                     Label="Mostrar Inativos"
-                     Color="Color.Primary"
-                     Dense="true" />
+        <div class="d-flex align-center gap-2">
+            <MudSelect T="string"
+                       Value="_ordenarPor"
+                       ValueChanged="AoMudarOrdenacao"
+                       Label="Ordenar por"
+                       Margin="Margin.Dense"
+                       Variant="Variant.Outlined"
+                       Style="min-width: 150px;">
+                <MudSelectItem Value="@("Nome")">Nome</MudSelectItem>
+                <MudSelectItem Value="@("Saldo")">Saldo</MudSelectItem>
+                <MudSelectItem Value="@("Tipo")">Tipo</MudSelectItem>
+            </MudSelect>
+
+            <MudTooltip Text="@(_ordenacaoAscendente ? "Ordem crescente — tocar para inverter" : "Ordem decrescente — tocar para inverter")">
+                <MudIconButton Icon="@(_ordenacaoAscendente ? Icons.Material.Filled.ArrowUpward : Icons.Material.Filled.ArrowDownward)"
+                               Color="Color.Primary"
+                               Variant="Variant.Outlined"
+                               Size="Size.Small"
+                               OnClick="InverterDirecaoOrdenacao" />
+            </MudTooltip>
+
+            <MudCheckBox T="bool"
+                         Value="@_mostrarInativos"
+                         ValueChanged="@((bool v) => AlternarFiltro(v))"
+                         Label="Mostrar Inativos"
+                         Color="Color.Primary"
+                         Dense="true" />
+        </div>
     </FiltrosExtras>
 </PageHeader>
 
@@ -44,7 +66,7 @@ else if (!_contasFiltered.Any())
 else
 {
     <MudGrid>
-        @foreach (var conta in _contasFiltered)
+        @foreach (var conta in _contasOrdenadas)
         {
             <MudItem xs="12" sm="6" md="4">
                 <MudPaper Elevation="0"
@@ -120,6 +142,39 @@ else
     private List<ContaDto>? _contas;
     private IEnumerable<ContaDto> _contasFiltered => _mostrarInativos ? _contas : _contas?.Where(c => c.Ativo);
     private bool _mostrarInativos = false;
+
+    private string _ordenarPor = "Nome";
+    private bool _ordenacaoAscendente = true;
+
+    private IEnumerable<ContaDto> _contasOrdenadas
+    {
+        get
+        {
+            var filtradas = _contasFiltered ?? Enumerable.Empty<ContaDto>();
+
+            IOrderedEnumerable<ContaDto> ordenadas = _ordenarPor switch
+            {
+                "Saldo" => _ordenacaoAscendente
+                    ? filtradas.OrderBy(c => c.SaldoAtual)
+                    : filtradas.OrderByDescending(c => c.SaldoAtual),
+                "Tipo" => _ordenacaoAscendente
+                    ? filtradas.OrderBy(c => c.Tipo)
+                    : filtradas.OrderByDescending(c => c.Tipo),
+                _ => _ordenacaoAscendente
+                    ? filtradas.OrderBy(c => c.Nome, StringComparer.OrdinalIgnoreCase)
+                    : filtradas.OrderByDescending(c => c.Nome, StringComparer.OrdinalIgnoreCase),
+            };
+
+            // Desempate estável pelo nome quando o campo principal não é o nome.
+            return _ordenarPor == "Nome"
+                ? ordenadas
+                : ordenadas.ThenBy(c => c.Nome, StringComparer.OrdinalIgnoreCase);
+        }
+    }
+
+    private void AoMudarOrdenacao(string valor) => _ordenarPor = valor;
+
+    private void InverterDirecaoOrdenacao() => _ordenacaoAscendente = !_ordenacaoAscendente;
 
     // Helper para manter o HTML limpo e gerenciar o visual do card
     private string GetCardStyle(ContaDto conta)

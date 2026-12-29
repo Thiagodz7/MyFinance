@@ -1,0 +1,151 @@
+@using System.Globalization
+@using MyFinance.Web.Services
+
+<div class="calendario-extrato">
+    <div class="calendario-extrato-titulo">
+        <MudIcon Icon="@Icons.Material.Filled.CalendarMonth" Color="Color.Primary" Size="Size.Small" />
+        <MudText Typo="Typo.subtitle1" Style="font-weight: 700; color: #1E293B; text-transform: capitalize;">
+            @TituloMes
+        </MudText>
+    </div>
+
+    <div class="calendario-extrato-semana">
+        @foreach (var diaSemana in DiasSemana)
+        {
+            <div class="calendario-extrato-semana-dia">@diaSemana</div>
+        }
+    </div>
+
+    <div class="calendario-extrato-grade">
+        @foreach (var celula in Celulas)
+        {
+            if (celula.DoMes)
+            {
+                var resumo = ObterResumo(celula.Dia);
+                <button type="button"
+                        class="calendario-extrato-dia @(celula.EhHoje ? "cal-hoje" : "") @(DiaSelecionado == celula.Dia ? "cal-selecionado" : "")"
+                        title="@MontarTitulo(celula.Dia, resumo)"
+                        @onclick="() => SelecionarDia(celula.Dia)">
+                    <span class="calendario-extrato-dia-numero">@celula.Dia</span>
+                    @if (resumo != null && resumo.TemMovimento)
+                    {
+                        @if (resumo.DespesasRealizadas > 0)
+                        {
+                            <span class="cal-valor cal-despesa-realizada">-@resumo.DespesasRealizadas.ToString("C0")</span>
+                        }
+                        @if (resumo.DespesasPendentes > 0)
+                        {
+                            <span class="cal-valor cal-despesa-pendente">-@resumo.DespesasPendentes.ToString("C0")</span>
+                        }
+                        @if (resumo.ReceitasRealizadas > 0)
+                        {
+                            <span class="cal-valor cal-receita-realizada">+@resumo.ReceitasRealizadas.ToString("C0")</span>
+                        }
+                        @if (resumo.ReceitasPendentes > 0)
+                        {
+                            <span class="cal-valor cal-receita-pendente">+@resumo.ReceitasPendentes.ToString("C0")</span>
+                        }
+                    }
+                </button>
+            }
+            else
+            {
+                <div class="calendario-extrato-dia cal-fora-do-mes">
+                    <span class="calendario-extrato-dia-numero">@celula.Dia</span>
+                </div>
+            }
+        }
+    </div>
+
+    <div class="calendario-extrato-legenda">
+        <span><i class="cal-legenda-ponto cal-despesa-realizada-bg"></i>Despesa paga</span>
+        <span><i class="cal-legenda-ponto cal-despesa-pendente-bg"></i>Despesa pendente</span>
+        <span><i class="cal-legenda-ponto cal-receita-realizada-bg"></i>Receita recebida</span>
+        <span><i class="cal-legenda-ponto cal-receita-pendente-bg"></i>Receita pendente</span>
+    </div>
+
+    @if (DiaSelecionado.HasValue)
+    {
+        <MudText Typo="Typo.caption" Style="color: #64748B;">
+            Mostrando só o dia @DiaSelecionado.Value.ToString("00")/@Mes.ToString("00"). Toque no dia de novo para limpar.
+        </MudText>
+    }
+</div>
+
+@code {
+    [Parameter] public int Ano { get; set; }
+    [Parameter] public int Mes { get; set; }
+    [Parameter] public Dictionary<int, DiaResumo> Agregados { get; set; } = new();
+    [Parameter] public int? DiaSelecionado { get; set; }
+    [Parameter] public EventCallback<int?> OnDiaSelecionado { get; set; }
+
+    private static readonly string[] DiasSemana = { "Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb" };
+    private static readonly CultureInfo CulturaPtBr = new("pt-BR");
+
+    private string TituloMes => new DateTime(Ano, Mes, 1).ToString("MMMM 'de' yyyy", CulturaPtBr);
+
+    private record CelulaCalendario(int Dia, bool DoMes, bool EhHoje);
+
+    private List<CelulaCalendario> Celulas
+    {
+        get
+        {
+            var primeiroDia = new DateTime(Ano, Mes, 1);
+            var diasNoMes = DateTime.DaysInMonth(Ano, Mes);
+            // Semana começando no domingo: DayOfWeek.Sunday = 0.
+            var deslocamento = (int)primeiroDia.DayOfWeek;
+
+            var mesAnterior = primeiroDia.AddMonths(-1);
+            var diasMesAnterior = DateTime.DaysInMonth(mesAnterior.Year, mesAnterior.Month);
+            var hoje = DateTime.Today;
+
+            var celulas = new List<CelulaCalendario>();
+
+            for (var i = 0; i < deslocamento; i++)
+            {
+                celulas.Add(new CelulaCalendario(diasMesAnterior - deslocamento + 1 + i, false, false));
+            }
+
+            for (var dia = 1; dia <= diasNoMes; dia++)
+            {
+                var ehHoje = hoje.Year == Ano && hoje.Month == Mes && hoje.Day == dia;
+                celulas.Add(new CelulaCalendario(dia, true, ehHoje));
+            }
+
+            var resto = celulas.Count % 7;
+            if (resto > 0)
+            {
+                for (var dia = 1; dia <= 7 - resto; dia++)
+                {
+                    celulas.Add(new CelulaCalendario(dia, false, false));
+                }
+            }
+
+            return celulas;
+        }
+    }
+
+    private DiaResumo? ObterResumo(int dia) =>
+        Agregados != null && Agregados.TryGetValue(dia, out var resumo) ? resumo : null;
+
+    private string MontarTitulo(int dia, DiaResumo? resumo)
+    {
+        if (resumo == null || !resumo.TemMovimento)
+            return $"Dia {dia}: sem lançamentos. Clique para filtrar.";
+
+        var partes = new List<string>();
+        if (resumo.DespesasRealizadas > 0) partes.Add($"Despesas pagas: {resumo.DespesasRealizadas:C2}");
+        if (resumo.DespesasPendentes > 0) partes.Add($"Despesas pendentes: {resumo.DespesasPendentes:C2}");
+        if (resumo.ReceitasRealizadas > 0) partes.Add($"Receitas recebidas: {resumo.ReceitasRealizadas:C2}");
+        if (resumo.ReceitasPendentes > 0) partes.Add($"Receitas pendentes: {resumo.ReceitasPendentes:C2}");
+
+        return $"Dia {dia} — " + string.Join(" · ", partes) + ". Clique para filtrar.";
+    }
+
+    private async Task SelecionarDia(int dia)
+    {
+        // Clicar no dia já selecionado desfaz o filtro de dia.
+        int? novoDia = DiaSelecionado == dia ? null : dia;
+        await OnDiaSelecionado.InvokeAsync(novoDia);
+    }
+}
