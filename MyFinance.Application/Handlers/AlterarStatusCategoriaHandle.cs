@@ -24,6 +24,11 @@ namespace MyFinance.Application.Handlers
                 throw new Exception("Categoria não encontrada.");
             }
 
+            if (categoria.EhSistema)
+            {
+                throw new Exception("A categoria de sistema não pode ser inativada.");
+            }
+
             categoria.AlterarStatus(request.Ativo);
 
             await _repository.UpdateAsync(request.Id, categoria, cancellationToken);

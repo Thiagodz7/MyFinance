@@ -16,10 +16,10 @@
             </MudItem>
 
             <MudItem xs="12" sm="6">
-                @* Tipo desbloqueado para permitir corrigir sinal (Receita vs Despesa) *@
-                <MudSelect T="string" Label="Tipo" @bind-Value="TipoSelecionado"
+                @* Tipo editável: trocar o tipo filtra as categorias e limpa uma incompatível *@
+                <MudSelect T="string" Label="Tipo" Value="TipoSelecionado" ValueChanged="OnTipoChanged"
                            AnchorOrigin="Origin.BottomCenter" Variant="Variant.Outlined"
-                           Margin="Margin.Dense" Disabled="true">
+                           Margin="Margin.Dense">
                     <MudSelectItem Value="@("Receita")">
                         <div class="d-flex align-center">
                             <MudIcon Icon="@Icons.Material.Filled.ArrowUpward" Color="Color.Success" Size="Size.Small" Class="mr-2" />
@@ -40,19 +40,20 @@
             </MudItem>
 
             <MudItem xs="12" sm="6">
-                @* Disabled se estiver editando *@
+                @* Categoria opcional e limpável: sem seleção, o lançamento cai em "Outros" *@
                 <MudSelect T="CategoriaDto"
-                           Label="Categoria"
+                           Label="Categoria (opcional)"
                            Value="_categoriaSelecionada"
                            ValueChanged="OnCategoriaChanged"
                            ToStringFunc="@(cat => cat?.Nome)"
                            AnchorOrigin="Origin.BottomCenter"
                            Variant="Variant.Outlined"
                            Margin="Margin.Dense"
-                           Disabled="@(LancamentoEditar != null)">
-                    @if (categorias != null)
+                           Clearable="true"
+                           HelperText="Sem categoria, entra como “Outros”.">
+                    @if (CategoriasDoTipo != null)
                     {
-                        @foreach (var cat in categorias)
+                        @foreach (var cat in CategoriasDoTipo)
                         {
                             <MudSelectItem Value="@cat">
                                 <div class="d-flex align-center">
@@ -66,10 +67,6 @@
                         }
                     }
                 </MudSelect>
-                @if (LancamentoEditar != null)
-                {
-                    <MudText Typo="Typo.caption" Color="Color.Warning">Categoria fixa na edição.</MudText>
-                }
             </MudItem>
 
             <MudItem xs="12" sm="6">
@@ -143,7 +140,8 @@
         try
         {
             categorias = await Http.GetFromJsonAsync<List<CategoriaDto>>("api/categorias");
-            categorias = categorias?.Where(c => c.Ativo).OrderBy(c => c.Nome).ToList();
+            // Categorias de sistema ("Outros") nunca aparecem no seletor.
+            categorias = categorias?.Where(c => c.Ativo && !c.EhSistema).OrderBy(c => c.Nome).ToList();
 
             if (LancamentoEditar != null)
             {
@@ -169,16 +167,15 @@
 
                 if (categorias != null)
                 {
-                    _categoriaSelecionada = categorias.FirstOrDefault(c => c.Id == LancamentoEditar.CategoriaId);
+                    // Se a categoria do lançamento é a oculta ("Outros"), ela não
+                    // está na lista: fica sem seleção, que significa "Outros".
+                    var categoriaAtual = categorias.FirstOrDefault(c => c.Id == LancamentoEditar.CategoriaId);
+                    _categoriaSelecionada = categoriaAtual != null && categoriaAtual.Tipo == TipoSelecionado
+                        ? categoriaAtual
+                        : null;
                 }
             }
-            else
-            {
-                if (categorias != null && categorias.Any())
-                {
-                    OnCategoriaChanged(categorias.First());
-                }
-            }
+            // Lançamento novo começa sem categoria: ela é opcional ("Outros").
         }
         catch (Exception)
         {
@@ -186,10 +183,25 @@
         }
     }
 
-    private void OnCategoriaChanged(CategoriaDto categoria)
+    private IEnumerable<CategoriaDto>? CategoriasDoTipo =>
+        categorias?.Where(c => c.Tipo == TipoSelecionado);
+
+    private void OnTipoChanged(string tipo)
+    {
+        TipoSelecionado = tipo;
+
+        // Categoria do tipo antigo não serve para o novo tipo: limpa e,
+        // ao salvar sem seleção, o lançamento cai em "Outros" do novo tipo.
+        if (_categoriaSelecionada != null && _categoriaSelecionada.Tipo != tipo)
+        {
+            _categoriaSelecionada = null;
+        }
+    }
+
+    private void OnCategoriaChanged(CategoriaDto? categoria)
     {
         _categoriaSelecionada = categoria;
-        if (categoria != null && LancamentoEditar == null)
+        if (categoria != null)
         {
             TipoSelecionado = categoria.Tipo;
         }
@@ -202,12 +214,6 @@
         if (Valor <= 0)
         {
             Snackbar.Add("O valor deve ser maior que zero.", Severity.Warning);
-            return;
-        }
-
-        if (LancamentoEditar == null && _categoriaSelecionada == null)
-        {
-            Snackbar.Add("Selecione uma categoria.", Severity.Warning);
             return;
         }
 

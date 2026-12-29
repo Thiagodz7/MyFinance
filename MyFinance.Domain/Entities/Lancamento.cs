@@ -67,11 +67,15 @@ namespace MyFinance.Domain.Entities
         public void MarcarComoPago() => Pago = true;
         public void AlterarStatusPagamento(bool pago) => Pago = pago;
 
-        public void Atualizar(string descricao, decimal valor, DateTime dtVencimento)
+        public void Atualizar(string descricao, decimal valor, DateTime dtVencimento, Guid categoriaId)
         {
+            if (categoriaId == Guid.Empty)
+                throw new Exception("Categoria inválida");
+
             Descricao = descricao;
             Valor = valor;
             DataVencimento = dtVencimento;
+            CategoriaId = categoriaId;
         }
 
         public void AssociarUsuario(string userId)

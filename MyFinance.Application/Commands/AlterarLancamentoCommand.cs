@@ -15,6 +15,7 @@ namespace MyFinance.Application.Commands
         public string Descricao { get; set; } = string.Empty;
         public decimal Valor { get; set; }
         public DateTime DataVencimento { get; set; }
+        public Guid CategoriaId { get; set; }
 
         public bool EhRecorrente { get; set; }
         public TipoFrequencia Frequencia { get; set; }

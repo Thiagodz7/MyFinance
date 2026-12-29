@@ -10,12 +10,14 @@ namespace MyFinance.Application.Handlers
         private readonly IUnitOfWork _uow;
         private readonly ILancamentoRepository _repository;
         private readonly IContaRepository _repositoryConta;
+        private readonly ICategoriaRepository _categoriaRepository;
 
-        public AlterarLancamentoHandler(IUnitOfWork uow, ILancamentoRepository repository, IContaRepository repositoryConta)
+        public AlterarLancamentoHandler(IUnitOfWork uow, ILancamentoRepository repository, IContaRepository repositoryConta, ICategoriaRepository categoriaRepository)
         {
             _uow = uow;
             _repository = repository;
             _repositoryConta = repositoryConta;
+            _categoriaRepository = categoriaRepository;
         }
 
         public async Task<Unit> Handle(AlterarLancamentoCommand request, CancellationToken cancellationToken)
@@ -27,7 +29,12 @@ namespace MyFinance.Application.Handlers
 
             var valorAntigo = lancamento.Valor;
 
-            lancamento.Atualizar(request.Descricao, request.Valor, request.DataVencimento);
+            // Categoria é opcional também na edição: vazia cai na "Outros" do
+            // novo tipo; informada é validada (dono e tipo) e persistida.
+            var categoria = await CategoriaDoLancamentoResolver.ResolverAsync(
+                _categoriaRepository, request.CategoriaId, request.Valor);
+
+            lancamento.Atualizar(request.Descricao, request.Valor, request.DataVencimento, categoria.Id);
 
             var conta = await _repositoryConta.GetByIdAsync(lancamento.ContaId);
 
@@ -56,7 +63,7 @@ namespace MyFinance.Application.Handlers
                         request.Valor,
                         dataParcela,
                         lancamento.ContaId,
-                        lancamento.CategoriaId,
+                        categoria.Id,
                         request.Pago);
 
                     novaParcela.ConfigurarRecorrencia(request.Frequencia, i + 1, request.TotalParcelas, grupoId);

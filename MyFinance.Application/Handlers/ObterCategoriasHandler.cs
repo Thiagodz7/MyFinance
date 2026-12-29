@@ -18,12 +18,16 @@ namespace MyFinance.Application.Handlers
         {
             var categorias = await _repository.GetAllAsync();
 
-            var listaCategoriasDto = categorias.Select(c => new CategoriaDto
+            // Categorias de sistema ("Outros") são ocultas da lista comum.
+            var listaCategoriasDto = categorias
+                .Where(c => !c.EhSistema)
+                .Select(c => new CategoriaDto
             {
                 Id = c.Id,
                 Nome = c.Nome,
                 Tipo = c.Tipo.ToString(),
-                Ativo = c.Ativo 
+                Ativo = c.Ativo,
+                EhSistema = c.EhSistema
             });
 
              if (request.ApenasAtivos)

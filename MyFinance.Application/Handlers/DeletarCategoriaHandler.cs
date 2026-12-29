@@ -24,6 +24,11 @@ namespace MyFinance.Application.Handlers
                 throw new Exception("Categoria não encontrada.");
             }
 
+            if (categoria.EhSistema)
+            {
+                throw new Exception("A categoria de sistema não pode ser excluída.");
+            }
+
             // O EF Core vai tentar deletar. Se tiver lançamentos vinculados, 
             // vai estourar erro no CommitAsync (SQL Exception).
             // Num sistema real, trataríamos com try/catch para mensagem amigável.
