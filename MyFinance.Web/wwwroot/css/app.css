@@ -528,10 +528,12 @@ a,
 }
 
 /* Resumo do extrato (Lançamentos): a grade responsiva é do MudGrid no próprio
-   componente (conta xs=12, saldos xs=6/md=2). Aqui fica só o acabamento abaixo
-   do breakpoint md do MudBlazor (960px): valores alinhados à esquerda e sem os
-   separadores verticais que só fazem sentido na linha única do desktop. */
-@media (max-width: 959.98px) {
+   componente (conta xs=12/sm=12/md=12/lg=12/xl=3, saldos 6 até o lg e
+   2/2/3/2 no xl). Aqui fica só o acabamento em toda a faixa em que a grade
+   está em 2x2, ou seja, abaixo do breakpoint xl do MudBlazor (1920px):
+   valores alinhados à esquerda e sem os separadores verticais, que só fazem
+   sentido na linha única do xl. */
+@media (max-width: 1919.98px) {
     .extrato-resumo .extrato-valor {
         text-align: start;
         border-right: none !important;
