@@ -363,7 +363,7 @@ else
                                     <td>@item.Data.ToString("dd/MM/yyyy")</td>
                                     <td>
                                         <div class="d-flex align-center">
-                                            <MudText Style="@(item.Pago ? "text-decoration: line-through; color: #94A3B8;" : "")">
+                                            <MudText Style="@(item.Pago ? "color: #94A3B8;" : "")">
                                                 @item.Descricao
                                             </MudText>
                                             @if (item.EhRecorrente)
@@ -423,7 +423,7 @@ else
                 {
                     <MudPaper Elevation="0" Class="lanc-card pa-3 mb-2 border border-solid mud-border-lines-default" Style="border-radius: 12px;">
                         <div class="d-flex align-start justify-space-between gap-2">
-                            <MudText Typo="Typo.body2" Style="@($"font-weight: 600; color: #1E293B; {(item.Pago ? "text-decoration: line-through; color: #94A3B8;" : "")}")">
+                            <MudText Typo="Typo.body2" Style="@($"font-weight: 600; color: #1E293B; {(item.Pago ? "color: #94A3B8;" : "")}")">
                                 @item.Descricao
                             </MudText>
                             <MudText Typo="Typo.body2" Color="@(item.Valor >= 0 ? Color.Success : Color.Error)" Style="font-weight: 800; white-space: nowrap;">
@@ -532,10 +532,27 @@ else
         }
     }
 
+    // As opções do select de categoria são memoizadas: reconstruir a lista a
+    // cada render remontava os MudSelectItem sem parar, e o MudSelect perdia a
+    // sincronia do texto exibido (mostrava a categoria antiga com o valor já em
+    // "Todas") podendo derrubar o render quando o item selecionado sumia.
+    // A lista só muda quando o extrato ou a lista de categorias da API muda —
+    // nunca a partir do resultado filtrado.
+    private List<(Guid Id, string Nome)>? _opcoesCategoriasCache;
+    private ExtratoDto? _opcoesFonteExtrato;
+    private List<CategoriaDto>? _opcoesFonteApi;
+
     private List<(Guid Id, string Nome)> OpcoesCategorias
     {
         get
         {
+            if (_opcoesCategoriasCache != null
+                && ReferenceEquals(_opcoesFonteExtrato, extrato)
+                && ReferenceEquals(_opcoesFonteApi, _categoriasApi))
+            {
+                return _opcoesCategoriasCache;
+            }
+
             var mapa = new Dictionary<Guid, string>();
 
             // Categorias presentes nos itens do mês — inclui a de sistema "Outros",
@@ -545,7 +562,7 @@ else
                 foreach (var lancamento in extrato.Lancamentos)
                 {
                     if (lancamento.CategoriaId != Guid.Empty && !mapa.ContainsKey(lancamento.CategoriaId))
-                        mapa[lancamento.CategoriaId] = lancamento.Categoria;
+                        mapa[lancamento.CategoriaId] = lancamento.Categoria ?? string.Empty;
                 }
             }
 
@@ -558,10 +575,24 @@ else
                 }
             }
 
-            return mapa
+            _opcoesCategoriasCache = mapa
                 .OrderBy(kv => kv.Value, StringComparer.OrdinalIgnoreCase)
                 .Select(kv => (kv.Key, kv.Value))
                 .ToList();
+            _opcoesFonteExtrato = extrato;
+            _opcoesFonteApi = _categoriasApi;
+
+            return _opcoesCategoriasCache;
+        }
+    }
+
+    // Se a categoria filtrada não está (mais) entre as opções, volta para
+    // "Todas" em vez de deixar o select com um valor órfão.
+    private void ValidarFiltroCategoria()
+    {
+        if (_filtroCategoriaId.HasValue && !OpcoesCategorias.Any(o => o.Id == _filtroCategoriaId.Value))
+        {
+            _filtroCategoriaId = null;
         }
     }
 
@@ -576,14 +607,25 @@ else
     private string OrdenacaoTexto
     {
         get => _ordenacao.ToString();
-        set => _ordenacao = Enum.Parse<OrdenacaoLancamento>(value);
+        // TryParse: um valor nulo/inválido vindo do select não pode derrubar a tela.
+        set => _ordenacao = Enum.TryParse<OrdenacaoLancamento>(value, out var campo)
+            ? campo
+            : OrdenacaoLancamento.Data;
     }
 
     private void AoMudarBusca(string valor) => _busca = valor ?? string.Empty;
 
-    private void AoSelecionarDiaCalendario(int? dia) => _diaSelecionado = dia;
+    private void AoSelecionarDiaCalendario(int? dia)
+    {
+        _diaSelecionado = dia;
+        ValidarFiltroCategoria();
+    }
 
-    private void LimparDiaSelecionado(MudChip<string> chip) => _diaSelecionado = null;
+    private void LimparDiaSelecionado(MudChip<string> chip)
+    {
+        _diaSelecionado = null;
+        ValidarFiltroCategoria();
+    }
 
     private void AlternarOrdenacao(OrdenacaoLancamento campo)
     {
@@ -602,12 +644,15 @@ else
 
     private void LimparFiltros()
     {
+        // Restaura o estado completo e válido dos filtros (busca, tipo,
+        // categoria, situação, recorrência e dia do calendário).
         _busca = string.Empty;
         _filtroTipo = "Todos";
         _filtroCategoriaId = null;
         _filtroSituacao = "Todos";
         _filtroRecorrencia = "Todos";
         _diaSelecionado = null;
+        ValidarFiltroCategoria();
     }
 
     public enum TipoExclusaoRecorrencia
@@ -752,10 +797,7 @@ else
             }
 
             // Se a categoria filtrada não existe mais nas opções, volta para "Todas".
-            if (_filtroCategoriaId.HasValue && !OpcoesCategorias.Any(o => o.Id == _filtroCategoriaId.Value))
-            {
-                _filtroCategoriaId = null;
-            }
+            ValidarFiltroCategoria();
         }
         catch (Exception ex)
         {

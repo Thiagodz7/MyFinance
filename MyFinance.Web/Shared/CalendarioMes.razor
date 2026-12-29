@@ -4,19 +4,21 @@
 <div class="calendario-extrato">
     <div class="calendario-extrato-titulo">
         <MudIcon Icon="@Icons.Material.Filled.CalendarMonth" Color="Color.Primary" Size="Size.Small" />
-        <MudText Typo="Typo.subtitle1" Style="font-weight: 700; color: #1E293B; text-transform: capitalize;">
+        <MudText Typo="Typo.subtitle1" Style="font-weight: 700; color: var(--mud-palette-text-primary); text-transform: capitalize;">
             @TituloMes
         </MudText>
     </div>
 
-    <div class="calendario-extrato-semana">
+    @* A grade essencial vai também como estilo inline: mesmo se o aparelho estiver
+       com um app.css antigo em cache (service worker do PWA), a grade 7 colunas monta. *@
+    <div class="calendario-extrato-semana" style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px;">
         @foreach (var diaSemana in DiasSemana)
         {
             <div class="calendario-extrato-semana-dia">@diaSemana</div>
         }
     </div>
 
-    <div class="calendario-extrato-grade">
+    <div class="calendario-extrato-grade" style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px;">
         @foreach (var celula in Celulas)
         {
             if (celula.DoMes)
@@ -26,25 +28,57 @@
                         class="calendario-extrato-dia @(celula.EhHoje ? "cal-hoje" : "") @(DiaSelecionado == celula.Dia ? "cal-selecionado" : "")"
                         title="@MontarTitulo(celula.Dia, resumo)"
                         @onclick="() => SelecionarDia(celula.Dia)">
-                    <span class="calendario-extrato-dia-numero">@celula.Dia</span>
+                    <span class="cal-dia-topo">
+                        <span class="calendario-extrato-dia-numero">@celula.Dia</span>
+                        @if (resumo != null && resumo.TemMovimento)
+                        {
+                            <span class="cal-pontos">
+                                @if (resumo.DespesasRealizadas > 0)
+                                {
+                                    <i class="cal-ponto cal-despesa-realizada-bg"></i>
+                                }
+                                @if (resumo.DespesasPendentes > 0)
+                                {
+                                    <i class="cal-ponto cal-despesa-pendente-bg"></i>
+                                }
+                                @if (resumo.ReceitasRealizadas > 0)
+                                {
+                                    <i class="cal-ponto cal-receita-realizada-bg"></i>
+                                }
+                                @if (resumo.ReceitasPendentes > 0)
+                                {
+                                    <i class="cal-ponto cal-receita-pendente-bg"></i>
+                                }
+                            </span>
+                        }
+                    </span>
                     @if (resumo != null && resumo.TemMovimento)
                     {
-                        @if (resumo.DespesasRealizadas > 0)
-                        {
-                            <span class="cal-valor cal-despesa-realizada">-@resumo.DespesasRealizadas.ToString("C0")</span>
-                        }
-                        @if (resumo.DespesasPendentes > 0)
-                        {
-                            <span class="cal-valor cal-despesa-pendente">-@resumo.DespesasPendentes.ToString("C0")</span>
-                        }
-                        @if (resumo.ReceitasRealizadas > 0)
-                        {
-                            <span class="cal-valor cal-receita-realizada">+@resumo.ReceitasRealizadas.ToString("C0")</span>
-                        }
-                        @if (resumo.ReceitasPendentes > 0)
-                        {
-                            <span class="cal-valor cal-receita-pendente">+@resumo.ReceitasPendentes.ToString("C0")</span>
-                        }
+                        @* Desktop: os quatro valores completos, um por linha *@
+                        <span class="cal-valores-completos">
+                            @if (resumo.DespesasRealizadas > 0)
+                            {
+                                <span class="cal-valor cal-despesa-realizada">-@resumo.DespesasRealizadas.ToString("C0")</span>
+                            }
+                            @if (resumo.DespesasPendentes > 0)
+                            {
+                                <span class="cal-valor cal-despesa-pendente">-@resumo.DespesasPendentes.ToString("C0")</span>
+                            }
+                            @if (resumo.ReceitasRealizadas > 0)
+                            {
+                                <span class="cal-valor cal-receita-realizada">+@resumo.ReceitasRealizadas.ToString("C0")</span>
+                            }
+                            @if (resumo.ReceitasPendentes > 0)
+                            {
+                                <span class="cal-valor cal-receita-pendente">+@resumo.ReceitasPendentes.ToString("C0")</span>
+                            }
+                        </span>
+                        @* Celular: uma única linha com o saldo do dia abreviado *@
+                        <span class="cal-compacto">
+                            <span class="cal-valor-compacto" style="color: @(resumo.SaldoLiquido >= 0 ? "#059669" : "#DC2626");">
+                                @(resumo.SaldoLiquido > 0 ? "+" : "")@ExtratoCalculos.FormatarCompacto(resumo.SaldoLiquido)
+                            </span>
+                        </span>
                     }
                 </button>
             }
@@ -66,9 +100,38 @@
 
     @if (DiaSelecionado.HasValue)
     {
-        <MudText Typo="Typo.caption" Style="color: #64748B;">
-            Mostrando só o dia @DiaSelecionado.Value.ToString("00")/@Mes.ToString("00"). Toque no dia de novo para limpar.
-        </MudText>
+        var detalhe = ObterResumo(DiaSelecionado.Value);
+        <div class="calendario-extrato-detalhe-dia">
+            <div class="calendario-extrato-detalhe-titulo">
+                Dia @DiaSelecionado.Value.ToString("00")/@Mes.ToString("00")/@Ano
+            </div>
+            @if (detalhe == null || !detalhe.TemMovimento)
+            {
+                <span>Sem lançamentos neste dia.</span>
+            }
+            else
+            {
+                <div class="calendario-extrato-detalhe-valores">
+                    @if (detalhe.DespesasRealizadas > 0)
+                    {
+                        <span>Despesas pagas: <b class="cal-despesa-realizada">-@detalhe.DespesasRealizadas.ToString("C2")</b></span>
+                    }
+                    @if (detalhe.DespesasPendentes > 0)
+                    {
+                        <span>Despesas pendentes: <b class="cal-despesa-pendente">-@detalhe.DespesasPendentes.ToString("C2")</b></span>
+                    }
+                    @if (detalhe.ReceitasRealizadas > 0)
+                    {
+                        <span>Receitas recebidas: <b class="cal-receita-realizada">+@detalhe.ReceitasRealizadas.ToString("C2")</b></span>
+                    }
+                    @if (detalhe.ReceitasPendentes > 0)
+                    {
+                        <span>Receitas pendentes: <b class="cal-receita-pendente">+@detalhe.ReceitasPendentes.ToString("C2")</b></span>
+                    }
+                </div>
+            }
+            <div class="calendario-extrato-detalhe-dica">A lista abaixo está filtrada por este dia. Toque no dia de novo para limpar.</div>
+        </div>
     }
 </div>
 
