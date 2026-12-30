@@ -1,0 +1,128 @@
+@page "/sistema"
+@attribute [Authorize(Roles = "Admin")]
+@using MyFinance.Shared.DTOs
+@using MyFinance.Web.Shared
+@inject HttpClient Http
+@inject MyFinance.Web.Services.PageStateService PageState
+
+<PageTitle>Sistema - Pejota.io</PageTitle>
+
+<PageHeader Title="Sistema" Subtitle="Usuários do MyFinance em números agregados — nenhum dado pessoal é exibido aqui" />
+
+@if (_carregando)
+{
+    <div class="d-flex flex-column align-center justify-center mt-15">
+        <MudProgressCircular Color="Color.Primary" Indeterminate="true" Size="Size.Large" />
+        <MudText Class="mt-4" Style="color: #64748B;">Carregando estatísticas...</MudText>
+    </div>
+}
+else if (_erro)
+{
+    <MudEmptyState Title="Não foi possível carregar"
+                   Message="A API não retornou as estatísticas agora. Confira sua conexão e tente de novo."
+                   Icon="@Icons.Material.Filled.CloudOff"
+                   IconColor="Color.Error"
+                   ActionText="Tentar novamente"
+                   OnActionClick="Carregar" />
+}
+else if (_stats != null)
+{
+    <MudGrid>
+        <MudItem xs="12" sm="6" md="3">
+            <MudPaper Elevation="0" Class="pa-4 border border-solid mud-border-lines-default" Style="border-radius: 16px;">
+                <MudText Typo="Typo.overline" Style="color: #64748B;">USUÁRIOS CADASTRADOS</MudText>
+                <MudText Typo="Typo.h4" Style="font-weight: 800; color: #0F172A;">@_stats.TotalUsuarios</MudText>
+            </MudPaper>
+        </MudItem>
+        <MudItem xs="12" sm="6" md="3">
+            <MudPaper Elevation="0" Class="pa-4 border border-solid mud-border-lines-default" Style="border-radius: 16px;">
+                <MudText Typo="Typo.overline" Style="color: #64748B;">CONTAS HABILITADAS</MudText>
+                <MudText Typo="Typo.h4" Style="font-weight: 800; color: #0F172A;">@_stats.UsuariosHabilitados</MudText>
+            </MudPaper>
+        </MudItem>
+        <MudItem xs="12" sm="6" md="3">
+            <MudPaper Elevation="0" Class="pa-4 border border-solid mud-border-lines-default" Style="border-radius: 16px;">
+                <MudText Typo="Typo.overline" Style="color: #64748B;">NOVOS (30 DIAS)</MudText>
+                <MudText Typo="Typo.h4" Style="font-weight: 800; color: #0F172A;">@_stats.NovosCadastrosUltimos30Dias</MudText>
+            </MudPaper>
+        </MudItem>
+        <MudItem xs="12" sm="6" md="3">
+            <MudPaper Elevation="0" Class="pa-4 border border-solid mud-border-lines-default" Style="border-radius: 16px;">
+                <MudText Typo="Typo.overline" Style="color: #64748B;">ATIVOS (30 DIAS)</MudText>
+                <MudText Typo="Typo.h4" Style="font-weight: 800; color: #0F172A;">@_stats.AtivosUltimos30Dias</MudText>
+            </MudPaper>
+        </MudItem>
+
+        <MudItem xs="12" md="6">
+            <MudPaper Elevation="0" Class="pa-4 border border-solid mud-border-lines-default" Style="border-radius: 16px;">
+                <MudText Typo="Typo.subtitle1" Style="font-weight: 700; color: #1E293B;">Atividade recente</MudText>
+                <MudSimpleTable Dense="true" Hover="true" Elevation="0" Class="mt-2">
+                    <tbody>
+                        <tr><td>Acessaram nos últimos 7 dias</td><td style="text-align: right; font-weight: 700;">@_stats.AtivosUltimos7Dias</td></tr>
+                        <tr><td>Acessaram nos últimos 30 dias</td><td style="text-align: right; font-weight: 700;">@_stats.AtivosUltimos30Dias</td></tr>
+                        <tr><td>Acessaram nos últimos 90 dias</td><td style="text-align: right; font-weight: 700;">@_stats.AtivosUltimos90Dias</td></tr>
+                    </tbody>
+                </MudSimpleTable>
+                <MudText Typo="Typo.caption" Style="color: #94A3B8;">
+                    A atividade começou a ser registrada nesta versão — os números crescem a partir do deploy, sem histórico retroativo.
+                </MudText>
+            </MudPaper>
+        </MudItem>
+
+        <MudItem xs="12" md="6">
+            <MudPaper Elevation="0" Class="pa-4 border border-solid mud-border-lines-default" Style="border-radius: 16px;">
+                <MudText Typo="Typo.subtitle1" Style="font-weight: 700; color: #1E293B;">Usuários por plano</MudText>
+                @if (_stats.UsuariosPorPlano.Any())
+                {
+                    <MudSimpleTable Dense="true" Hover="true" Elevation="0" Class="mt-2">
+                        <tbody>
+                            @foreach (var plano in _stats.UsuariosPorPlano.OrderByDescending(p => p.Value))
+                            {
+                                <tr><td>@plano.Key</td><td style="text-align: right; font-weight: 700;">@plano.Value</td></tr>
+                            }
+                        </tbody>
+                    </MudSimpleTable>
+                }
+                else
+                {
+                    <MudText Typo="Typo.body2" Class="mt-2" Style="color: #64748B;">Nenhum usuário cadastrado ainda.</MudText>
+                }
+            </MudPaper>
+        </MudItem>
+    </MudGrid>
+}
+
+@code {
+    private AdminEstatisticasDto? _stats;
+    private bool _carregando = true;
+    private bool _erro;
+
+    protected override async Task OnInitializedAsync()
+    {
+        PageState.SetTitle("Sistema");
+        await Carregar();
+    }
+
+    private async Task Carregar()
+    {
+        _carregando = true;
+        _erro = false;
+        StateHasChanged();
+
+        try
+        {
+            _stats = await Http.GetFromJsonAsync<AdminEstatisticasDto>("api/Admin/Estatisticas");
+            if (_stats == null) _erro = true;
+        }
+        catch
+        {
+            _erro = true;
+            _stats = null;
+        }
+        finally
+        {
+            _carregando = false;
+            StateHasChanged();
+        }
+    }
+}

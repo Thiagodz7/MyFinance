@@ -36,7 +36,8 @@ namespace MyFinance.API.Controllers
             {
                 UserName = registerUser.Email,
                 Email = registerUser.Email,
-                EmailConfirmed = true // Para MVP, vamos assumir que tá confirmado
+                EmailConfirmed = true, // Para MVP, vamos assumir que tá confirmado
+                CriadoEm = DateTime.UtcNow
             };
 
             // O Identity cuida do Hash da senha aqui
@@ -68,6 +69,14 @@ namespace MyFinance.API.Controllers
 
             if (result.Succeeded)
             {
+                // Registra o último acesso (base das estatísticas agregadas do Admin)
+                var usuarioLogado = await _userManager.FindByEmailAsync(loginUser.Email);
+                if (usuarioLogado != null)
+                {
+                    usuarioLogado.UltimoAcessoEm = DateTime.UtcNow;
+                    await _userManager.UpdateAsync(usuarioLogado);
+                }
+
                 return Ok(await GerarJwt(loginUser.Email));
             }
 
@@ -90,6 +99,12 @@ namespace MyFinance.API.Controllers
                 new Claim(JwtRegisteredClaimNames.Email, user.Email),
                 new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString()) // ID único do token
             };
+
+            // 1b. Roles do Identity entram no token (ex.: "Admin"), senão o
+            // [Authorize(Roles = "Admin")] e o menu Sistema nunca enxergam a role.
+            // ClaimTypes.Role é serializada como "role" no payload do JWT.
+            var roles = await _userManager.GetRolesAsync(user);
+            claims.AddRange(roles.Select(role => new Claim(ClaimTypes.Role, role)));
 
             // 2. Pegar a chave secreta do appsettings/env
             var key = new SymmetricSecurityKey(Encoding.ASCII.GetBytes(_configuration["JwtSettings:Segredo"]));

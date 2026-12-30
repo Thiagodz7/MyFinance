@@ -77,6 +77,10 @@ builder.Services.AddAuthentication(options =>
         ValidIssuer = jwtSettings["Emissor"],
         ValidateAudience = true,
         ValidAudience = jwtSettings["Publico"]
+        // Roles: o payload do JWT traz "role" e o handler padrão do
+        // JwtBearer mapeia essa claim para ClaimTypes.Role na entrada,
+        // que é o tipo que o [Authorize(Roles = "Admin")] verifica.
+        // (RoleClaimType customizado NÃO deve ser usado aqui.)
     };
 });
 
@@ -262,8 +266,15 @@ app.UseForwardedHeaders(new ForwardedHeadersOptions
 app.UseAuthentication();
 app.UseAuthorization();
 
+// Registra UltimoAcessoEm (throttle de 6h) de quem está autenticado via JWT.
+// Não roda para o token pessoal somente leitura e nunca derruba a requisição.
+app.UseMiddleware<RegistroUltimoAcessoMiddleware>();
+
 app.MapControllers(); // Importante: Garanta que esta linha existe para mapear seu Controller!
 
 
 app.Run();
+
+// Permite que os testes de integração (WebApplicationFactory) subam a API.
+public partial class Program { }
 
