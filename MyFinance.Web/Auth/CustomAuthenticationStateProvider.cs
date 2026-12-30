@@ -77,7 +77,12 @@ namespace MyFinance.Web.Auth
 
             if (keyValuePairs == null) return claims;
 
-            keyValuePairs.TryGetValue(ClaimTypes.Role, out object roles);
+            // A API emite as roles no payload como "role" (nome curto do
+            // ClaimTypes.Role no JWT); aceita também a chave completa.
+            if (!keyValuePairs.TryGetValue("role", out object roles))
+            {
+                keyValuePairs.TryGetValue(ClaimTypes.Role, out roles);
+            }
 
             if (roles != null)
             {
@@ -95,6 +100,7 @@ namespace MyFinance.Web.Auth
                     claims.Add(new Claim(ClaimTypes.Role, roles.ToString()));
                 }
 
+                keyValuePairs.Remove("role");
                 keyValuePairs.Remove(ClaimTypes.Role);
             }
 

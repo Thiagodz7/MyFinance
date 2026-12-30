@@ -15,6 +15,13 @@ namespace MyFinance.Identity
 
         public bool Ativo { get; set; } = true;
 
+        // --- CAMPOS DE ATIVIDADE (estatísticas agregadas do Admin) ---
+        // CriadoEm é setado no cadastro; UltimoAcessoEm no login e, com
+        // throttle de 6h, em requisições autenticadas. Nenhum dos dois é
+        // exposto por usuário: só alimentam contagens agregadas.
+        public DateTime CriadoEm { get; set; } = DateTime.UtcNow;
+        public DateTime? UltimoAcessoEm { get; set; }
+
         // --- CAMPOS DE INSIGHTS E SAAS ---
         public TipoOcupacao Ocupacao { get; set; } = TipoOcupacao.NaoInformado;
         public decimal? TetoGastosMensal { get; set; }
