@@ -210,10 +210,130 @@ public class AdminEstatisticasTests : IClassFixture<AdminEstatisticasTests.ApiFa
         {
             foreach (var proibido in new[] { "Nome", "Email", "Cpf", "Cnpj", "Telefone", "Usuario", "Lista" })
             {
-                // "Usuarios..." (contagens) é permitido; dado de um usuário, não.
-                if (nome.StartsWith("Usuarios") && proibido == "Usuario") continue;
+                // Nomes de contagem com "Usuarios" (TotalUsuarios,
+                // UsuariosPorPlano...) são permitidos; dado de um
+                // usuário, não. (Correção do guard: StartsWith deixava
+                // TotalUsuarios de fora e o teste falhava na master.)
+                if (nome.Contains("Usuarios") && proibido == "Usuario") continue;
                 Assert.DoesNotContain(proibido, nome, StringComparison.OrdinalIgnoreCase);
             }
         }
+    }
+}
+
+/// <summary>
+/// Regressão do 500 em produção (30/12/2026): usuários legados com
+/// PlanoAtual vazio convivendo com usuários "Free" faziam o
+/// ToDictionaryAsync do endpoint lançar ArgumentException ("An item
+/// with the same key has already been added. Key: Free"), porque o
+/// agrupamento era pelo valor cru e a normalização vinha só na chave.
+/// O endpoint tem que responder 200 somando vazio + espaços + "Free".
+/// (PlanoAtual nulo não é semeável: a coluna é NOT NULL com default
+/// "" desde a migration que a criou — legado em produção é "" mesmo.
+/// A correção no controller cobre nulo também, por segurança.)
+/// </summary>
+public class AdminEstatisticasPlanoVazioTests
+    : IClassFixture<AdminEstatisticasPlanoVazioTests.ApiFactoryPlanoVazio>
+{
+    private const string SenhaTeste = "Teste@12345";
+    private readonly ApiFactoryPlanoVazio _factory;
+    private readonly HttpClient _client;
+
+    public AdminEstatisticasPlanoVazioTests(ApiFactoryPlanoVazio factory)
+    {
+        _factory = factory;
+        _client = factory.CreateClient();
+    }
+
+    public class ApiFactoryPlanoVazio : AdminEstatisticasTests.ApiFactory
+    {
+        public async Task SemearPlanoVazioAsync()
+        {
+            using var scope = Services.CreateScope();
+            var sp = scope.ServiceProvider;
+
+            var security = sp.GetRequiredService<SecurityDbContext>();
+            await security.Database.EnsureCreatedAsync();
+
+            var roleManager = sp.GetRequiredService<RoleManager<IdentityRole>>();
+            if (!await roleManager.RoleExistsAsync("Admin"))
+                await roleManager.CreateAsync(new IdentityRole("Admin"));
+
+            var userManager = sp.GetRequiredService<UserManager<ApplicationUser>>();
+            if (await userManager.FindByEmailAsync("admin-plano@teste.local") != null) return;
+
+            // O próprio Admin entra na contagem: plano vazio conta como Free.
+            var admin = new ApplicationUser
+            {
+                UserName = "admin-plano@teste.local",
+                Email = "admin-plano@teste.local",
+                EmailConfirmed = true,
+                NomeCompleto = "Admin Plano Vazio",
+                PlanoAtual = ""
+            };
+            await userManager.CreateAsync(admin, SenhaTeste);
+            await userManager.AddToRoleAsync(admin, "Admin");
+
+            var espaco = new ApplicationUser
+            {
+                UserName = "espaco@teste.local",
+                Email = "espaco@teste.local",
+                EmailConfirmed = true,
+                NomeCompleto = "Usuario Plano Espaco",
+                PlanoAtual = "   "
+            };
+            await userManager.CreateAsync(espaco, SenhaTeste);
+
+            var free = new ApplicationUser
+            {
+                UserName = "free@teste.local",
+                Email = "free@teste.local",
+                EmailConfirmed = true,
+                NomeCompleto = "Usuario Plano Free",
+                PlanoAtual = "Free"
+            };
+            await userManager.CreateAsync(free, SenhaTeste);
+
+            var pro = new ApplicationUser
+            {
+                UserName = "pro@teste.local",
+                Email = "pro@teste.local",
+                EmailConfirmed = true,
+                NomeCompleto = "Usuario Plano Pro",
+                PlanoAtual = "Pro"
+            };
+            await userManager.CreateAsync(pro, SenhaTeste);
+        }
+    }
+
+    private async Task<string> LoginAsync(string email)
+    {
+        var response = await _client.PostAsJsonAsync("/api/Auth/entrar",
+            new { email, password = SenhaTeste });
+        response.EnsureSuccessStatusCode();
+        return (await response.Content.ReadAsStringAsync()).Trim('"');
+    }
+
+    [Fact]
+    public async Task Admin_recebe_200_com_planos_vazio_espaco_e_free_somados()
+    {
+        await _factory.SemearPlanoVazioAsync();
+        var token = await LoginAsync("admin-plano@teste.local");
+
+        using var req = new HttpRequestMessage(HttpMethod.Get, "/api/Admin/Estatisticas");
+        req.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+        var response = await _client.SendAsync(req);
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+
+        var dto = JsonSerializer.Deserialize<AdminEstatisticasDto>(
+            await response.Content.ReadAsStringAsync(),
+            new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
+        Assert.NotNull(dto);
+        Assert.Equal(4, dto!.TotalUsuarios);
+        Assert.Equal(2, dto.UsuariosPorPlano.Count);
+        // vazio (Admin) + só espaços + "Free" somados numa chave só.
+        Assert.Equal(3, dto.UsuariosPorPlano["Free"]);
+        Assert.Equal(1, dto.UsuariosPorPlano["Pro"]);
     }
 }
