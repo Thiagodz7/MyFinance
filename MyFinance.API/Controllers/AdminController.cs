@@ -36,6 +36,12 @@ namespace MyFinance.API.Controllers
 
             var usuarios = _userManager.Users;
 
+            // Grupos crus por plano, ainda sem normalizar a chave.
+            var gruposPorPlano = await usuarios
+                .GroupBy(u => u.PlanoAtual)
+                .Select(g => new { Plano = g.Key, Total = g.Count() })
+                .ToListAsync();
+
             var dto = new AdminEstatisticasDto
             {
                 TotalUsuarios = await usuarios.CountAsync(),
@@ -44,10 +50,16 @@ namespace MyFinance.API.Controllers
                 AtivosUltimos30Dias = await usuarios.CountAsync(u => u.UltimoAcessoEm >= desde30),
                 AtivosUltimos90Dias = await usuarios.CountAsync(u => u.UltimoAcessoEm >= desde90),
                 NovosCadastrosUltimos30Dias = await usuarios.CountAsync(u => u.CriadoEm >= desde30),
-                UsuariosPorPlano = await usuarios
-                    .GroupBy(u => u.PlanoAtual)
-                    .Select(g => new { Plano = g.Key, Total = g.Count() })
-                    .ToDictionaryAsync(x => string.IsNullOrWhiteSpace(x.Plano) ? "Free" : x.Plano, x => x.Total)
+                // A normalização (nulo/vazio -> "Free") acontece DEPOIS do
+                // agrupamento cru, somando os grupos que caem na mesma
+                // chave. Normalizar só na chave do ToDictionaryAsync
+                // quebrava em produção: plano nulo/vazio e "Free" eram
+                // dois grupos distintos virando a mesma chave "Free"
+                // (ArgumentException: "An item with the same key has
+                // already been added. Key: Free").
+                UsuariosPorPlano = gruposPorPlano
+                    .GroupBy(x => string.IsNullOrWhiteSpace(x.Plano) ? "Free" : x.Plano.Trim())
+                    .ToDictionary(g => g.Key, g => g.Sum(x => x.Total))
             };
 
             return Ok(dto);
