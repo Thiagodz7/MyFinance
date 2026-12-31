@@ -1,6 +1,7 @@
 @page "/sistema"
 @attribute [Authorize(Roles = "Admin")]
 @using MyFinance.Shared.DTOs
+@using MyFinance.Shared.Formatacao
 @using MyFinance.Web.Shared
 @inject HttpClient Http
 @inject MyFinance.Web.Services.PageStateService PageState
@@ -244,15 +245,18 @@ else if (_stats != null)
             await CarregarUsuarios();
     }
 
+    // As datas chegam da API em UTC: a exibição converte para
+    // America/Sao_Paulo pelo helper DataHoraSaoPaulo (Shared).
     private static string FormatarUltimoAcesso(DateTime? ultimoAcesso)
         => ultimoAcesso.HasValue
-            ? ultimoAcesso.Value.ToString("dd/MM/yyyy HH:mm")
+            ? DataHoraSaoPaulo.FormatarDataHora(ultimoAcesso.Value)
             : "Nunca acessou";
 
     private static string FormatarCadastro(DateTime criadoEm)
         // Cadastros anteriores ao registro de CriadoEm guardam a data
         // padrão (0001-01-01) da migration — exibir como desconhecida.
+        // A checagem do ano é sobre o valor cru (UTC), antes de converter.
         => criadoEm.Year >= 2000
-            ? criadoEm.ToString("dd/MM/yyyy")
+            ? DataHoraSaoPaulo.FormatarData(criadoEm)
             : "—";
 }
