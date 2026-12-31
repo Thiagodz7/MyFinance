@@ -8,11 +8,15 @@ using MyFinance.Shared.DTOs;
 namespace MyFinance.API.Controllers
 {
     /// <summary>
-    /// Estatísticas administrativas AGREGADAS de usuários.
-    /// Só quem está na role "Admin" acessa. A resposta contém apenas
-    /// contagens — nenhum dado pessoal, financeiro ou lista de usuários.
-    /// O token pessoal somente leitura (X-Api-Key) não alcança esta rota:
-    /// ela está fora da allowlist daquele esquema e ele não emite role.
+    /// Área administrativa de usuários: estatísticas AGREGADAS e a
+    /// lista de cadastrados. Só quem está na role "Admin" acessa.
+    /// As estatísticas contêm apenas contagens; a lista contém somente
+    /// os cinco campos cadastrais aprovados (e-mail, último acesso,
+    /// plano, data de cadastro e habilitado) — nenhum dado financeiro
+    /// (contas, lançamentos, valores) em nenhuma das rotas.
+    /// O token pessoal somente leitura (X-Api-Key) não alcança estas
+    /// rotas: elas estão fora da allowlist daquele esquema e ele não
+    /// emite role.
     /// </summary>
     [ApiController]
     [Route("api/[controller]")]
@@ -63,6 +67,57 @@ namespace MyFinance.API.Controllers
             };
 
             return Ok(dto);
+        }
+
+        /// <summary>
+        /// Lista de usuários cadastrados, só com os campos cadastrais
+        /// aprovados (AdminUsuarioDto). Busca opcional por trecho do
+        /// e-mail (sem diferenciar maiúsculas). Ordem: último acesso
+        /// mais recente primeiro; quem nunca acessou vai por último
+        /// (desempate pelo cadastro mais recente).
+        /// </summary>
+        [HttpGet("Usuarios")]
+        public async Task<ActionResult<List<AdminUsuarioDto>>> ObterUsuarios(
+            [FromQuery] string? busca)
+        {
+            var query = _userManager.Users.AsQueryable();
+
+            if (!string.IsNullOrWhiteSpace(busca))
+            {
+                var termo = busca.Trim().ToLower();
+                query = query.Where(u => u.Email != null
+                    && u.Email.ToLower().Contains(termo));
+            }
+
+            var usuarios = await query
+                .OrderByDescending(u => u.UltimoAcessoEm)
+                .ThenByDescending(u => u.CriadoEm)
+                .Select(u => new
+                {
+                    u.Email,
+                    u.UltimoAcessoEm,
+                    u.PlanoAtual,
+                    u.CriadoEm,
+                    u.Ativo
+                })
+                .ToListAsync();
+
+            // Mesma normalização das estatísticas (PR #15): plano
+            // nulo/vazio/só espaços é exibido como "Free".
+            var lista = usuarios
+                .Select(u => new AdminUsuarioDto
+                {
+                    Email = u.Email ?? string.Empty,
+                    UltimoAcessoEm = u.UltimoAcessoEm,
+                    PlanoAtual = string.IsNullOrWhiteSpace(u.PlanoAtual)
+                        ? "Free"
+                        : u.PlanoAtual.Trim(),
+                    CriadoEm = u.CriadoEm,
+                    Habilitado = u.Ativo
+                })
+                .ToList();
+
+            return Ok(lista);
         }
     }
 }

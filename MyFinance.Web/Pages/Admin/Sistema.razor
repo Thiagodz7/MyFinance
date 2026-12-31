@@ -7,7 +7,7 @@
 
 <PageTitle>Sistema - Pejota.io</PageTitle>
 
-<PageHeader Title="Sistema" Subtitle="Usuários do MyFinance em números agregados — nenhum dado pessoal é exibido aqui" />
+<PageHeader Title="Sistema" Subtitle="Estatísticas agregadas e a lista de usuários cadastrados — visível só para administradores" />
 
 @if (_carregando)
 {
@@ -90,6 +90,85 @@ else if (_stats != null)
             </MudPaper>
         </MudItem>
     </MudGrid>
+
+    <MudPaper Elevation="0" Class="pa-4 mt-4 border border-solid mud-border-lines-default" Style="border-radius: 16px;">
+        <MudText Typo="Typo.subtitle1" Style="font-weight: 700; color: #1E293B;">Usuários cadastrados</MudText>
+        <MudText Typo="Typo.caption" Style="color: #94A3B8;">
+            Só dados de cadastro (e-mail, último acesso, plano, data de cadastro e conta habilitada). Nenhum dado financeiro aparece aqui.
+        </MudText>
+
+        <div class="d-flex align-center gap-2 mt-3 mb-2">
+            <MudTextField T="string"
+                          @bind-Value="_buscaUsuarios"
+                          Label="Buscar por e-mail"
+                          Placeholder="Trecho do e-mail"
+                          Immediate="true"
+                          Clearable="true"
+                          Adornment="Adornment.Start"
+                          AdornmentIcon="@Icons.Material.Filled.Search"
+                          Margin="Margin.Dense"
+                          Variant="Variant.Outlined"
+                          OnKeyDown="AoApertarTeclaBusca"
+                          Style="max-width: 360px;" />
+            <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="CarregarUsuarios" Disabled="_carregandoUsuarios">
+                Buscar
+            </MudButton>
+        </div>
+
+        @if (_carregandoUsuarios)
+        {
+            <div class="d-flex align-center gap-2 py-4">
+                <MudProgressCircular Color="Color.Primary" Indeterminate="true" Size="Size.Small" />
+                <MudText Typo="Typo.body2" Style="color: #64748B;">Carregando usuários...</MudText>
+            </div>
+        }
+        else if (_erroUsuarios)
+        {
+            <MudText Typo="Typo.body2" Class="py-3" Style="color: #DC2626;">
+                Não foi possível carregar a lista agora.
+                <MudButton Variant="Variant.Text" Color="Color.Primary" OnClick="CarregarUsuarios">Tentar novamente</MudButton>
+            </MudText>
+        }
+        else if (_usuarios == null || !_usuarios.Any())
+        {
+            <MudText Typo="Typo.body2" Class="py-3" Style="color: #64748B;">
+                @if (string.IsNullOrWhiteSpace(_buscaUsuarios))
+                {
+                    <text>Nenhum usuário cadastrado ainda.</text>
+                }
+                else
+                {
+                    <text>Nenhum usuário encontrado para essa busca.</text>
+                }
+            </MudText>
+        }
+        else
+        {
+            <MudSimpleTable Dense="true" Hover="true" Elevation="0" Class="mt-2">
+                <thead>
+                    <tr>
+                        <th>E-mail</th>
+                        <th>Último acesso</th>
+                        <th>Plano</th>
+                        <th>Cadastro</th>
+                        <th>Habilitado</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var usuario in _usuarios)
+                    {
+                        <tr>
+                            <td>@usuario.Email</td>
+                            <td>@FormatarUltimoAcesso(usuario.UltimoAcessoEm)</td>
+                            <td>@usuario.PlanoAtual</td>
+                            <td>@FormatarCadastro(usuario.CriadoEm)</td>
+                            <td>@(usuario.Habilitado ? "Sim" : "Não")</td>
+                        </tr>
+                    }
+                </tbody>
+            </MudSimpleTable>
+        }
+    </MudPaper>
 }
 
 @code {
@@ -97,10 +176,16 @@ else if (_stats != null)
     private bool _carregando = true;
     private bool _erro;
 
+    private List<AdminUsuarioDto>? _usuarios;
+    private bool _carregandoUsuarios = true;
+    private bool _erroUsuarios;
+    private string _buscaUsuarios = string.Empty;
+
     protected override async Task OnInitializedAsync()
     {
         PageState.SetTitle("Sistema");
         await Carregar();
+        await CarregarUsuarios();
     }
 
     private async Task Carregar()
@@ -125,4 +210,49 @@ else if (_stats != null)
             StateHasChanged();
         }
     }
+
+    private async Task CarregarUsuarios()
+    {
+        _carregandoUsuarios = true;
+        _erroUsuarios = false;
+        StateHasChanged();
+
+        try
+        {
+            var url = "api/Admin/Usuarios";
+            if (!string.IsNullOrWhiteSpace(_buscaUsuarios))
+                url += "?busca=" + Uri.EscapeDataString(_buscaUsuarios.Trim());
+
+            _usuarios = await Http.GetFromJsonAsync<List<AdminUsuarioDto>>(url);
+            if (_usuarios == null) _erroUsuarios = true;
+        }
+        catch
+        {
+            _erroUsuarios = true;
+            _usuarios = null;
+        }
+        finally
+        {
+            _carregandoUsuarios = false;
+            StateHasChanged();
+        }
+    }
+
+    private async Task AoApertarTeclaBusca(KeyboardEventArgs e)
+    {
+        if (e.Key == "Enter")
+            await CarregarUsuarios();
+    }
+
+    private static string FormatarUltimoAcesso(DateTime? ultimoAcesso)
+        => ultimoAcesso.HasValue
+            ? ultimoAcesso.Value.ToString("dd/MM/yyyy HH:mm")
+            : "Nunca acessou";
+
+    private static string FormatarCadastro(DateTime criadoEm)
+        // Cadastros anteriores ao registro de CriadoEm guardam a data
+        // padrão (0001-01-01) da migration — exibir como desconhecida.
+        => criadoEm.Year >= 2000
+            ? criadoEm.ToString("dd/MM/yyyy")
+            : "—";
 }
