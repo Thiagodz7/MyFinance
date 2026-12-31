@@ -222,6 +222,160 @@ public class AdminEstatisticasTests : IClassFixture<AdminEstatisticasTests.ApiFa
 }
 
 /// <summary>
+/// Lista de usuários cadastrados (GET /api/Admin/Usuarios): mesma
+/// factory/seeds das estatísticas. Anônimo -> 401, comum -> 403,
+/// Admin -> 200 com SOMENTE os cinco campos cadastrais aprovados
+/// (e-mail, último acesso, plano normalizado, cadastro, habilitado)
+/// e a busca por e-mail filtrando. Nenhum nome, documento ou dado
+/// financeiro dos usuários semeados pode aparecer na resposta.
+/// </summary>
+public class AdminUsuariosTests : IClassFixture<AdminEstatisticasTests.ApiFactory>
+{
+    private const string SenhaTeste = "Teste@12345";
+    private readonly AdminEstatisticasTests.ApiFactory _factory;
+    private readonly HttpClient _client;
+
+    public AdminUsuariosTests(AdminEstatisticasTests.ApiFactory factory)
+    {
+        _factory = factory;
+        _client = factory.CreateClient();
+    }
+
+    private async Task<string> LoginAsync(string email)
+    {
+        var response = await _client.PostAsJsonAsync("/api/Auth/entrar",
+            new { email, password = SenhaTeste });
+        response.EnsureSuccessStatusCode();
+        return (await response.Content.ReadAsStringAsync()).Trim('"');
+    }
+
+    private async Task<HttpResponseMessage> GetComoAsync(string url, string? token)
+    {
+        using var req = new HttpRequestMessage(HttpMethod.Get, url);
+        if (token != null)
+            req.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+        return await _client.SendAsync(req);
+    }
+
+    [Fact]
+    public async Task Anonimo_recebe_401_na_lista()
+    {
+        var response = await GetComoAsync("/api/Admin/Usuarios", null);
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task Usuario_sem_role_Admin_recebe_403_na_lista()
+    {
+        await _factory.SemearAsync();
+        var token = await LoginAsync("comum@teste.local");
+
+        var response = await GetComoAsync("/api/Admin/Usuarios", token);
+
+        Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task Admin_recebe_lista_com_campos_certos_e_ordenada()
+    {
+        await _factory.SemearAsync();
+        var token = await LoginAsync("dono@teste.local");
+
+        var response = await GetComoAsync("/api/Admin/Usuarios", token);
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+
+        var json = await response.Content.ReadAsStringAsync();
+
+        // Nome completo e CPF dos semeados não podem aparecer: a lista
+        // é só de campos cadastrais aprovados, sem dado pessoal extra
+        // e sem nada financeiro.
+        foreach (var proibido in new[]
+                 {
+                     "Dono Secreto", "Usuario Comum Secreto", "Usuario Antigo Secreto",
+                     "11111111111", "22222222222", "NomeCompleto", "CPF"
+                 })
+        {
+            Assert.DoesNotContain(proibido, json, StringComparison.OrdinalIgnoreCase);
+        }
+
+        var lista = JsonSerializer.Deserialize<List<AdminUsuarioDto>>(json,
+            new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
+        Assert.NotNull(lista);
+        Assert.Equal(3, lista!.Count);
+
+        // Ordem: último acesso mais recente primeiro.
+        Assert.Equal("dono@teste.local", lista[0].Email);
+        Assert.Equal("comum@teste.local", lista[1].Email);
+        Assert.Equal("antigo@teste.local", lista[2].Email);
+
+        var dono = lista[0];
+        Assert.Equal("Free", dono.PlanoAtual);
+        Assert.True(dono.Habilitado);
+        Assert.True(dono.UltimoAcessoEm > DateTime.UtcNow.AddDays(-2));
+        Assert.True(dono.CriadoEm < DateTime.UtcNow.AddDays(-39));
+        Assert.True(dono.CriadoEm > DateTime.UtcNow.AddDays(-41));
+
+        var antigo = lista[2];
+        Assert.Equal("Pro", antigo.PlanoAtual);
+        Assert.False(antigo.Habilitado);
+        Assert.True(antigo.UltimoAcessoEm < DateTime.UtcNow.AddDays(-119));
+    }
+
+    [Fact]
+    public async Task Busca_por_email_filtra_a_lista()
+    {
+        await _factory.SemearAsync();
+        var token = await LoginAsync("dono@teste.local");
+
+        var response = await GetComoAsync("/api/Admin/Usuarios?busca=comum", token);
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var filtrada = JsonSerializer.Deserialize<List<AdminUsuarioDto>>(
+            await response.Content.ReadAsStringAsync(),
+            new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
+        Assert.NotNull(filtrada);
+        var unico = Assert.Single(filtrada!);
+        Assert.Equal("comum@teste.local", unico.Email);
+
+        // Busca não diferencia maiúsculas de minúsculas.
+        var responseMaiuscula = await GetComoAsync("/api/Admin/Usuarios?busca=ANTIGO", token);
+        Assert.Equal(HttpStatusCode.OK, responseMaiuscula.StatusCode);
+        var filtradaMaiuscula = JsonSerializer.Deserialize<List<AdminUsuarioDto>>(
+            await responseMaiuscula.Content.ReadAsStringAsync(),
+            new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
+        Assert.NotNull(filtradaMaiuscula);
+        Assert.Equal("antigo@teste.local", Assert.Single(filtradaMaiuscula!).Email);
+
+        // Sem correspondência: 200 com lista vazia.
+        var responseVazia = await GetComoAsync("/api/Admin/Usuarios?busca=ninguem", token);
+        Assert.Equal(HttpStatusCode.OK, responseVazia.StatusCode);
+        var vazia = JsonSerializer.Deserialize<List<AdminUsuarioDto>>(
+            await responseVazia.Content.ReadAsStringAsync(),
+            new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
+        Assert.NotNull(vazia);
+        Assert.Empty(vazia!);
+    }
+
+    [Fact]
+    public void Dto_de_usuario_tem_so_os_cinco_campos_aprovados()
+    {
+        var propriedades = typeof(AdminUsuarioDto).GetProperties()
+            .Select(p => p.Name)
+            .OrderBy(n => n)
+            .ToArray();
+
+        Assert.Equal(new[]
+        {
+            "CriadoEm",
+            "Email",
+            "Habilitado",
+            "PlanoAtual",
+            "UltimoAcessoEm"
+        }, propriedades);
+    }
+}
+
+/// <summary>
 /// Regressão do 500 em produção (30/12/2026): usuários legados com
 /// PlanoAtual vazio convivendo com usuários "Free" faziam o
 /// ToDictionaryAsync do endpoint lançar ArgumentException ("An item

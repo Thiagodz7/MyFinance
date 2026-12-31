@@ -15,6 +15,20 @@ está na role `Admin`. Cards com contagens agregadas:
 - Ativos nos últimos 7 / 30 / 90 dias (por `UltimoAcessoEm`)
 - Usuários por plano (`PlanoAtual` → contagem)
 
+Abaixo dos cards, a **lista de usuários cadastrados**, com busca por
+e-mail (trecho, sem diferenciar maiúsculas). Por usuário, SOMENTE:
+
+- E-mail
+- Último acesso (`UltimoAcessoEm`; "Nunca acessou" quando nulo)
+- Plano (`PlanoAtual`, normalizado: vazio/espaços aparece como `Free`,
+  mesma regra das estatísticas)
+- Data de cadastro (`CriadoEm`; cadastros anteriores a esta versão
+  guardam a data padrão da migration e aparecem como desconhecida)
+- Habilitado (`Ativo`)
+
+Ordem da lista: último acesso mais recente primeiro; quem nunca
+acessou vai por último (desempate pelo cadastro mais recente).
+
 ## Privacidade — o que retorna e o que NUNCA retorna
 
 O endpoint `GET /api/Admin/Estatisticas` devolve **somente** o DTO
@@ -24,6 +38,19 @@ plano → contagem. Ele nunca retorna, em nenhum campo:
 - nome, e-mail, CPF, CNPJ, telefone ou data de nascimento de qualquer usuário;
 - lista de usuários (nem IDs);
 - contas, lançamentos, categorias, valores ou saldos de ninguém.
+
+O endpoint `GET /api/Admin/Usuarios` (parâmetro opcional `busca`,
+trecho do e-mail) devolve a lista de `AdminUsuarioDto`, com **somente**
+os cinco campos cadastrais aprovados pelo dono do sistema: e-mail,
+último acesso, plano, data de cadastro e habilitado. É a única rota da
+área Admin que expõe e-mails, e só para a role `Admin` — é assim por
+decisão expressa do dono, que precisa saber quem está cadastrado. Ele
+nunca retorna, em nenhum campo:
+
+- nome, CPF, CNPJ, telefone ou data de nascimento de qualquer usuário;
+- IDs de usuário;
+- contas, lançamentos, categorias, valores ou saldos de ninguém
+  (nenhum dado financeiro, em nenhuma hipótese).
 
 Proteções de acesso:
 
@@ -99,6 +126,10 @@ Se precisar voltar:
 - Testes automatizados (`MyFinance.Tests`): contrato do DTO (nenhum campo
   pessoal), autorização do endpoint (sem role → 403; anônimo → 401;
   Admin → 200 com só contagens) e agregação correta das contagens.
+  A lista de usuários tem a mesma cobertura: autorização (401/403/200),
+  contrato do `AdminUsuarioDto` (só os cinco campos aprovados), campos
+  corretos dos usuários semeados (incl. plano normalizado) e filtro da
+  busca por e-mail.
   No ambiente da Mira o `dotnet test` (vstest) não roda — o canal TCP de
   loopback do testhost é bloqueado pela sandbox —, então os mesmos
   cenários foram executados e aprovados num harness de console equivalente
