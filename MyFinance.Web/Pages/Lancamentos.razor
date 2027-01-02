@@ -3,6 +3,7 @@
 @using MyFinance.Web.DTOs
 @using MyFinance.Web.Services
 @using MyFinance.Web.Shared
+@using MyFinance.Shared.Financeiro
 @inject HttpClient Http
 @inject IDialogService DialogService
 @inject MyFinance.Web.Services.PageStateService PageState
@@ -174,6 +175,7 @@ else
                                Mes="@MesSelecionado.Month"
                                Agregados="@AgregadosCalendario"
                                DiaSelecionado="@_diaSelecionado"
+                               SaldoProjetado="@SaldoProjetadoSelecionado"
                                OnDiaSelecionado="AoSelecionarDiaCalendario" />
             </MudPaper>
         </MudItem>
@@ -514,6 +516,49 @@ else
         extrato?.Lancamentos == null
             ? new ResumoRealizadoPendente()
             : ExtratoCalculos.CalcularResumo(extrato.Lancamentos);
+
+    // Data completa do dia filtrado no calendário (dia + mês exibido), ou
+    // null quando nenhum dia está selecionado.
+    private DateTime? DataFiltradaSelecionada =>
+        _diaSelecionado.HasValue
+        && _diaSelecionado.Value >= 1
+        && _diaSelecionado.Value <= DateTime.DaysInMonth(MesSelecionado.Year, MesSelecionado.Month)
+            ? new DateTime(MesSelecionado.Year, MesSelecionado.Month, _diaSelecionado.Value)
+            : null;
+
+    // Saldo que o usuário vai ter no dia filtrado. Só é calculado quando a
+    // projeção é exata com os dados desta tela: dia filtrado selecionado,
+    // mês exibido sendo o mês atual e dia filtrado de hoje em diante. Para
+    // um mês futuro faltariam os pendentes dos meses intermediários (o
+    // extrato carregado é só do mês exibido) e para um dia passado o
+    // período "de hoje até o dia" não existe — nesses casos a linha do
+    // saldo projetado simplesmente não aparece na caixinha de detalhe
+    // do dia (dentro do CalendarioMes) e o restante segue como antes.
+    // A fonte é a mesma do resumo do mês (extrato.Lancamentos, sem os
+    // filtros de busca/tipo/categoria da lista), para os números
+    // baterem com os cards de realizados/pendentes ao lado.
+    private SaldoProjetadoResultado? SaldoProjetadoSelecionado
+    {
+        get
+        {
+            if (extrato?.Lancamentos == null || !DataFiltradaSelecionada.HasValue)
+                return null;
+
+            var hoje = DateTime.Today;
+            var dataFiltrada = DataFiltradaSelecionada.Value;
+
+            if (MesSelecionado.Year != hoje.Year || MesSelecionado.Month != hoje.Month)
+                return null;
+
+            if (dataFiltrada < hoje)
+                return null;
+
+            var itens = extrato.Lancamentos
+                .Select(l => new LancamentoSaldoItem { Data = l.Data, Valor = l.Valor, Pago = l.Pago });
+
+            return SaldoProjetadoCalculos.Calcular(extrato.SaldoReal, itens, hoje, dataFiltrada);
+        }
+    }
 
     private Dictionary<int, DiaResumo> AgregadosCalendario =>
         extrato?.Lancamentos == null

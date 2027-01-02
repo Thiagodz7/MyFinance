@@ -697,6 +697,12 @@ button.calendario-extrato-dia:hover {
     color: var(--mud-palette-text-secondary);
 }
 
+.calendario-extrato-detalhe-projetado {
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px dashed var(--mud-palette-divider);
+}
+
 .cal-despesa-realizada { color: #DC2626; }
 .cal-despesa-pendente { color: #D97706; }
 .cal-receita-realizada { color: #059669; }
