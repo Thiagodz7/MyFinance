@@ -39,9 +39,35 @@
     <script src="_content/MudBlazor/MudBlazor.min.js"></script>
     <script>
         if ('serviceWorker' in navigator) {
-            navigator.serviceWorker.register('service-worker.js')
-                .then(registration => console.log('Service Worker registrado:', registration.scope))
-                .catch(err => console.log('Erro ao registrar Service Worker:', err));
+            // Atualização automática do PWA a cada deploy, sem o usuário
+            // precisar limpar cache:
+            // 1) updateViaCache: 'none' — a checagem de atualização NUNCA usa
+            //    o cache HTTP para o service-worker.js nem para os scripts que
+            //    ele importa (service-worker-assets.js); sem isso o navegador
+            //    pode demorar a enxergar a versão nova publicada.
+            // 2) registration.update() ao abrir, ao voltar para a aba e a cada
+            //    hora — força a checagem em vez de esperar o navegador.
+            // 3) Quando o service worker novo assume (ele já faz skipWaiting
+            //    + clients.claim), a página recarrega UMA vez sozinha e o
+            //    usuário cai direto na versão nova.
+            var tinhaControlador = !!navigator.serviceWorker.controller;
+            var jaRecarregou = false;
+            navigator.serviceWorker.addEventListener('controllerchange', function () {
+                if (!tinhaControlador || jaRecarregou) return;
+                jaRecarregou = true;
+                window.location.reload();
+            });
+
+            navigator.serviceWorker.register('service-worker.js', { updateViaCache: 'none' })
+                .then(function (registration) {
+                    console.log('Service Worker registrado:', registration.scope);
+                    registration.update();
+                    document.addEventListener('visibilitychange', function () {
+                        if (document.visibilityState === 'visible') registration.update();
+                    });
+                    setInterval(function () { registration.update(); }, 60 * 60 * 1000);
+                })
+                .catch(function (err) { console.log('Erro ao registrar Service Worker:', err); });
         }
     </script>
     <script>
