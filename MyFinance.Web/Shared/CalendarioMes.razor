@@ -1,5 +1,6 @@
 @using System.Globalization
 @using MyFinance.Web.Services
+@using MyFinance.Shared.Financeiro
 
 <div class="calendario-extrato">
     <div class="calendario-extrato-titulo">
@@ -130,6 +131,23 @@
                     }
                 </div>
             }
+            @* Linha adicional na mesma caixinha: o totalizador acumulado até
+               o dia selecionado (as linhas acima são só DO dia). Quem calcula
+               é a página (SaldoProjetadoCalculos); aqui só exibimos. Quando a
+               página não manda o valor (dia passado ou outro mês), a linha
+               não aparece e a caixinha fica como sempre foi. *@
+            @if (SaldoProjetado != null)
+            {
+                <div class="calendario-extrato-detalhe-projetado">
+                    <span>
+                        Saldo projetado até @DiaSelecionado.Value.ToString("00")/@Mes.ToString("00")/@Ano:
+                        <b style="color: @(SaldoProjetado.SaldoProjetado >= 0 ? "#059669" : "#DC2626");">@SaldoProjetado.SaldoProjetado.ToString("C2")</b>
+                    </span>
+                    <div class="calendario-extrato-detalhe-dica">
+                        É o seu saldo atual (só o que já foi pago/recebido) mais tudo que vai entrar e menos tudo que vai sair — os lançamentos pendentes de hoje até esse dia, incluindo esse dia.
+                    </div>
+                </div>
+            }
             <div class="calendario-extrato-detalhe-dica">A lista abaixo está filtrada por este dia. Toque no dia de novo para limpar.</div>
         </div>
     }
@@ -140,6 +158,14 @@
     [Parameter] public int Mes { get; set; }
     [Parameter] public Dictionary<int, DiaResumo> Agregados { get; set; } = new();
     [Parameter] public int? DiaSelecionado { get; set; }
+
+    /// <summary>
+    /// Saldo projetado até o dia selecionado, calculado pela página
+    /// (saldo atual + pendentes de hoje até esse dia). Null = não mostrar
+    /// a linha na caixinha de detalhe do dia.
+    /// </summary>
+    [Parameter] public SaldoProjetadoResultado? SaldoProjetado { get; set; }
+
     [Parameter] public EventCallback<int?> OnDiaSelecionado { get; set; }
 
     private static readonly string[] DiasSemana = { "Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb" };
