@@ -17,7 +17,9 @@ RUN rm -rf ./*
 # Copia os arquivos do Blazor
 COPY --from=build /app/publish/wwwroot .
 
-# Configuração mágica para o roteamento das páginas do Blazor funcionar no Nginx
-RUN echo 'server { listen 80; location / { root /usr/share/nginx/html; try_files $uri $uri/ /index.html; } }' > /etc/nginx/conf.d/default.conf
+# Configuração do Nginx (roteamento SPA + headers de cache que fazem o PWA
+# enxergar a versão nova a cada deploy sem limpeza manual de cache).
+# O arquivo vive versionado em MyFinance.Web/nginx.conf.
+COPY ["MyFinance.Web/nginx.conf", "/etc/nginx/conf.d/default.conf"]
 
 EXPOSE 80
