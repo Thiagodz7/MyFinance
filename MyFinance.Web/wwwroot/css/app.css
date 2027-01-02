@@ -794,3 +794,36 @@ button.calendario-extrato-dia:hover {
         display: block;
     }
 }
+
+/* ===== Switches (MudSwitch): bolinha contida na trilha e estado legível =====
+   O desenho do switch no MudBlazor 7.0.0 nasce torto: a bolinha (thumb) do
+   tamanho médio tem 20px, mas a trilha só tem 14px de altura — o vão interno
+   do span é 38px de altura menos 2x12px de padding, enquanto a base que
+   carrega a bolinha usa padding de 9px. Resultado: a bolinha sobra 3px para
+   cima, 3px para baixo e 3px para fora da extremidade da trilha, com
+   aparência de interruptor quebrado (visto no modal Editar Lançamento).
+   Igualando o padding do span ao padding da base de cada tamanho
+   (médio 9px, pequeno 5px, grande 13px), a trilha passa a ter exatamente a
+   altura da bolinha (20px no médio) e ela fica contida na trilha nos dois
+   estados, sem mudar o tamanho externo do controle (58x38 no médio).
+   A trilha ligada também era ilegível neste tema: a biblioteca pinta a cor
+   da trilha com opacity .5 no ligado (e preto com .48 no desligado), então
+   o navy #0F172A a 50% e o preto a 48% viram praticamente o mesmo cinza
+   sobre o fundo claro. Subindo o ligado para .85, os estados se distinguem
+   de relance. O !important é necessário porque o app.css é carregado antes
+   do MudBlazor.min.css no index.html. */
+.mud-switch-span.mud-switch-span-medium {
+    padding: 9px !important;
+}
+
+.mud-switch-span.mud-switch-span-small {
+    padding: 5px !important;
+}
+
+.mud-switch-span.mud-switch-span-large {
+    padding: 13px !important;
+}
+
+.mud-switch .mud-switch-base.mud-checked + .mud-switch-track {
+    opacity: .85;
+}
